@@ -72,7 +72,10 @@ class _CaseNoteEditFormState extends ConsumerState<CaseNoteEditForm> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CaseNoteAvatar(initials: widget.note.authorInitials),
+        CaseNoteAvatar(
+          initials: widget.note.authorInitials,
+          imageUrl: widget.note.authorProfilePreviewLink,
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(

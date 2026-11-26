@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:dev-admin.vitafyhealth.com</string>
+		<string>applinks:dev-admin.vcareadvocacy.com</string>
+		<string>applinks:qa-admin.vitafyhealth.com</string>
+		<string>applinks:qa-admin.vcareadvocacy.com</string>
+		<string>applinks:uat-admin.vitafyhealth.com</string>
+		<string>applinks:uat-admin.vcareadvocacy.com</string>
+		<string>applinks:admin.vitafyhealth.com</string>
+		<string>applinks:admin.vcareadvocacy.com</string>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,35 @@
+---
+description: Verify edits after refactors—no removing symbols without checking the whole file
+alwaysApply: true
+---
+
+# Safe Code Edits
+
+Applies to every change, not only new features. Breaking the build with a "cleanup" edit is worse than leaving a redundant local.
+
+## Before Removing Anything
+
+Do **not** delete a local variable, import, parameter, or helper because it became unused in **one** hunk of a diff.
+
+1. Read or search the **entire file** for remaining references to that symbol.
+2. Pay extra attention to code **below** the edit in the same method—especially nested builders (`itemBuilder`, `separatorBuilder`, `delegate`, `builder` closures) that often still use `vcare`, `theme`, `l10n`, or other locals from the outer `build`.
+3. If anything still references the symbol, keep it or update every reference; never leave dangling uses.
+
+## After Edits
+
+When a change removes symbols, swaps widgets, or renames locals:
+
+1. Run `dart analyze` on **every touched Dart file**, or use ReadLints on those paths—not only the file where the delete happened.
+2. Treat a failed user build as a signal to re-scan whole files for broken references before replying "fixed."
+
+## Cleanup
+
+- **You may clean up** while finishing a task—remove truly unused imports, locals, or dead code in files you already touched—without waiting for the user to ask.
+- Cleanup must follow **Before Removing Anything** and **After Edits** above. Sloppy cleanup that breaks the build is never acceptable.
+- When unsure whether a symbol is unused, search the file or keep it; do not guess.
+- When replacing a widget (e.g. custom avatar instead of `CircleAvatar`), read the rest of the method end to end before deleting shared locals.
+
+## Flutter-Specific
+
+- A `build(BuildContext context)` local such as `final vcare = context.vcare` is often shared by the scaffold **and** by list/grid `itemBuilder` children defined later in the same method.
+- Shadowed `context` in `itemBuilder` does not remove the need for outer-scope locals still referenced inside that builder.

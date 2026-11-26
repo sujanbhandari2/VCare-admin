@@ -44,6 +44,26 @@ abstract class Configuration {
     return slug.isEmpty ? 'vcare-advocacy' : slug;
   }
 
+  /// Admin portal hosts accepted for App Links / Universal Links.
+  ///
+  /// Includes both vitafyhealth.com and vcareadvocacy.com families.
+  List<String> get defaultAdminPortalLinkHosts;
+
+  /// Effective deep-link host allowlist (defaults + optional env extras).
+  List<String> get adminPortalLinkHosts {
+    final extras = Env.instance
+            .valueOf(EnvKeys.adminPortalExtraHosts)
+            ?.split(',')
+            .map((host) => host.trim().toLowerCase())
+            .where((host) => host.isNotEmpty) ??
+        const <String>[];
+    final hosts = <String>{
+      for (final host in defaultAdminPortalLinkHosts) host.trim().toLowerCase(),
+      ...extras,
+    }..removeWhere((host) => host.isEmpty);
+    return hosts.toList(growable: false);
+  }
+
   /// Getter for flavor
   ///
   Flavor get flavor;

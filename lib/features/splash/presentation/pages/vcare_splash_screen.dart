@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:vcare_admin/app/router/app_router.dart';
+import 'package:vcare_admin/core/deep_linking/app_deep_link_coordinator.dart';
 import 'package:vcare_admin/core/styles/vcare_theme.dart';
 import 'package:vcare_admin/features/auth/presentation/providers/user_logged_in_state_provider.dart';
 import 'package:vcare_admin/features/home/data/vcare_assets.dart';
@@ -37,12 +38,23 @@ class _VcareSplashScreenState extends ConsumerState<VcareSplashScreen> {
     Future.delayed(_delay, _navigate);
   }
 
-  void _navigate() {
+  Future<void> _navigate() async {
     if (!mounted) return;
+    // Ensure cold-start links are stashed before splash leaves.
+    await ref.read(appDeepLinkCoordinatorProvider.notifier).startListening();
+    if (!mounted) return;
+
     final isLoggedIn = ref.read(userLoggedInStateProvider);
     context.goNamed(
       isLoggedIn ? AppRouter.home.toPathName : AppRouter.login.toPathName,
     );
+    if (isLoggedIn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref
+            .read(appDeepLinkCoordinatorProvider.notifier)
+            .consumePendingAfterAuth();
+      });
+    }
   }
 
   @override

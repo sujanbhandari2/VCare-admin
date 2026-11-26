@@ -40,7 +40,7 @@ extension CaseNoteModelMapper on CaseNoteModel {
       source: source,
       createdById: createdById,
       authorProfilePreviewLink:
-          showSystemAuthorLabel ? null : createdBy?.profilePreviewLink,
+          showSystemAuthorLabel ? null : _authorProfilePhotoUrl(createdBy),
       files: files
           .map((file) => file.toEntity(hostBaseUrl: hostBaseUrl))
           .toList(growable: false),
@@ -86,9 +86,19 @@ extension CaseNoteTagUserModelMapper on CaseNoteTagUserModel {
       firstName: firstName,
       lastName: lastName,
       profileImage: profileImage,
+      profilePreviewLink: profilePreviewLink,
       role: role,
     );
   }
+}
+
+String? _authorProfilePhotoUrl(CaseNoteAuthorModel? createdBy) {
+  if (createdBy == null) return null;
+  final preview = createdBy.profilePreviewLink?.trim();
+  if (preview != null && preview.isNotEmpty) return preview;
+  final image = createdBy.profileImage?.trim();
+  if (image != null && image.isNotEmpty) return image;
+  return null;
 }
 
 String _resolveAuthorName(CaseNoteAuthorModel? createdBy) {

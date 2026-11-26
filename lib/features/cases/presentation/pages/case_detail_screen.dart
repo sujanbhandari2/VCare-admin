@@ -27,9 +27,14 @@ import 'package:vcare_admin/shared/widgets/vcare_toast.dart';
 
 /// Case detail — NestedScrollView + Notes / Files / Tasks tabs.
 class CaseDetailScreen extends ConsumerStatefulWidget {
-  const CaseDetailScreen({super.key, required this.caseId});
+  const CaseDetailScreen({
+    super.key,
+    required this.caseId,
+    this.highlightNoteId,
+  });
 
   final String caseId;
+  final String? highlightNoteId;
 
   @override
   ConsumerState<CaseDetailScreen> createState() => _CaseDetailScreenState();
@@ -43,6 +48,10 @@ class _CaseDetailScreenState extends ConsumerState<CaseDetailScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    final highlight = widget.highlightNoteId?.trim() ?? '';
+    if (highlight.isNotEmpty) {
+      _tabController.index = 0;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _onRefresh());
   }
 
@@ -233,6 +242,7 @@ class _CaseDetailScreenState extends ConsumerState<CaseDetailScreen>
               CaseNotesTab(
                 caseId: caseId,
                 clonedFromCaseId: detail.clonedFromCaseId,
+                highlightNoteId: widget.highlightNoteId,
               ),
               CaseFilesTab(caseId: caseId, clientId: detail.clientId),
               CaseTasksTab(caseId: caseId, clientId: detail.clientId),

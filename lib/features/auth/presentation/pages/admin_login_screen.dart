@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:vcare_admin/app/router/app_router_provider.dart';
+import 'package:vcare_admin/core/deep_linking/app_deep_link_coordinator.dart';
 import 'package:vcare_admin/features/auth/presentation/providers/admin_auth_session_provider.dart';
 import 'package:vcare_admin/features/auth/presentation/providers/admin_login_state_provider.dart';
 import 'package:vcare_admin/features/auth/presentation/state/admin_login_state.dart';
@@ -87,6 +88,12 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     // Must be last: this disposes the router that owns this screen and starts
     // a fresh session already at home — no login flash, no shell GlobalKey clash.
     startAuthenticatedRouterSession(ref);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref
+          .read(appDeepLinkCoordinatorProvider.notifier)
+          .consumePendingAfterAuth();
+    });
   }
 
   void _showLoginError(String message) {

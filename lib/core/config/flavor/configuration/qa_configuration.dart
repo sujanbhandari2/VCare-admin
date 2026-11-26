@@ -23,4 +23,10 @@ class QaConfiguration extends Configuration {
 
   @override
   String get apiBaseUrl => apiBaseUrlV1;
+
+  @override
+  List<String> get defaultAdminPortalLinkHosts => const [
+    'qa-admin.vitafyhealth.com',
+    'qa-admin.vcareadvocacy.com',
+  ];
 }

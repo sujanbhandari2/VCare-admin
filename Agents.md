@@ -424,6 +424,17 @@ When implementing a new feature in this Flutter codebase:
 10. Match file, class, and provider names exactly to the feature name for consistency.
 ```
 
+## Agent Edit Safety
+
+These rules apply to **every** code change (refactors, bug fixes, widget swaps), not only new features.
+
+1. **Do not remove locals, imports, or helpers without checking the whole file.** A symbol that became unused in one hunk may still be referenced later in the same method—especially inside `itemBuilder`, `builder`, or other nested closures (e.g. `vcare` used for email subtitle styling after an avatar change).
+2. **Verify touched Dart files after symbol removal or widget replacement.** Run `dart analyze` (or the IDE linter) on each modified file before considering the task done.
+3. **Cleanup while you work is fine** (unused imports, dead code in touched files) even when the user did not ask—but only after verifying the whole file. Careless cleanup that breaks the build is not allowed; when unsure, search or leave the symbol.
+4. **Read the full `build` method** when swapping UI pieces; do not assume only the replaced block used shared locals.
+
+A dedicated always-on rule lives at `.cursor/rules/safe-code-edits.mdc`.
+
 ## Final Rule For Future Agents
 
 Future implementations should follow the pattern defined in this document even if older features differ in small naming or structure details.

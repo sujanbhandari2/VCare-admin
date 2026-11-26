@@ -130,6 +130,7 @@ class CaseNoteTagUser {
     this.firstName,
     this.lastName,
     this.profileImage,
+    this.profilePreviewLink,
     this.role,
   });
 
@@ -138,7 +139,21 @@ class CaseNoteTagUser {
   final String? firstName;
   final String? lastName;
   final String? profileImage;
+  final String? profilePreviewLink;
   final String? role;
+
+  /// Prefer [profilePreviewLink] over legacy [profileImage] for display URLs.
+  String? get profilePhotoUrl {
+    final preview = profilePreviewLink?.trim();
+    if (preview != null && preview.isNotEmpty) {
+      return preview;
+    }
+    final image = profileImage?.trim();
+    if (image != null && image.isNotEmpty) {
+      return image;
+    }
+    return null;
+  }
 
   String get displayName {
     final parts = [

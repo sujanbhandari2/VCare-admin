@@ -8,9 +8,11 @@ import 'package:vcare_admin/features/auth/presentation/pages/admin_login_screen.
 import 'package:vcare_admin/features/auth/presentation/pages/register_screen.dart';
 // AVA tab disabled — restore when AVA returns to the bottom nav.
 // import 'package:vcare_admin/features/ava/presentation/pages/ava_screen.dart';
+import 'package:vcare_admin/core/deep_linking/app_deep_link_coordinator.dart';
 import 'package:vcare_admin/features/cases/presentation/pages/case_create_screen.dart';
 import 'package:vcare_admin/features/cases/presentation/pages/case_detail_screen.dart';
 import 'package:vcare_admin/features/cases/presentation/pages/cases_screen.dart';
+import 'package:vcare_admin/features/cases/presentation/pages/tagged_notes_deep_link_screen.dart';
 import 'package:vcare_admin/features/clients/domain/entities/clients_list_request.dart';
 import 'package:vcare_admin/features/clients/presentation/pages/client_case_create_screen.dart';
 import 'package:vcare_admin/features/clients/presentation/pages/client_detail_screen.dart';
@@ -74,6 +76,7 @@ class AppRouter {
   static const cases = "/cases";
   static const caseCreate = "/cases/create";
   static const caseDetail = "/cases/:id";
+  static const taggedNotes = "/tagged-notes";
   static const findCare = "/find-care";
   static const findCareCategory = "/find-care/category/:slug";
   static const findCareSearch = "/find-care/search";
@@ -134,6 +137,7 @@ class AppRouter {
   // static const requestDetailName = "request-detail";
   static const caseCreateName = "case-create";
   static const caseDetailName = "case-detail";
+  static const taggedNotesName = "tagged-notes";
   static const findCareCategoryName = "find-care-category";
   static const findCareSearchName = "find-care-search";
   static const costLookupName = "cost-lookup";
@@ -227,6 +231,17 @@ class AppRouter {
     final container = ProviderScope.containerOf(context);
     final loggedIn = container.read(userLoggedInStateProvider);
     if (loggedIn) return null;
+
+    final location = state.matchedLocation;
+    final isCaseDeepLink =
+        location == cases ||
+        (location.startsWith('$cases/') && location != caseCreate);
+    final isTaggedNotesDeepLink = location == taggedNotes;
+    if (isCaseDeepLink || isTaggedNotesDeepLink) {
+      container
+          .read(appDeepLinkCoordinatorProvider.notifier)
+          .stashUriIfDeepLink(state.uri);
+    }
     return login;
   }
 
@@ -268,6 +283,16 @@ class AppRouter {
         pageBuilder: (_, state) => _pageBuilder(
           state: state,
           child: ResetPasswordScreen(token: state.uri.queryParameters['token']),
+        ),
+      ),
+      GoRoute(
+        path: taggedNotes,
+        name: taggedNotesName,
+        pageBuilder: (_, state) => _pageBuilder(
+          state: state,
+          child: TaggedNotesDeepLinkScreen(
+            token: state.uri.queryParameters['token'] ?? '',
+          ),
         ),
       ),
       StatefulShellRoute.indexedStack(
@@ -344,6 +369,8 @@ class AppRouter {
                       transitionType: TransitionType.slide,
                       child: CaseDetailScreen(
                         caseId: state.pathParameters['id'] ?? '',
+                        highlightNoteId:
+                            state.uri.queryParameters['highlightNoteId'],
                       ),
                     ),
                   ),

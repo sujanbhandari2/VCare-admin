@@ -23,4 +23,10 @@ class ProductionConfiguration extends Configuration {
 
   @override
   String get apiBaseUrl => apiBaseUrlV1;
+
+  @override
+  List<String> get defaultAdminPortalLinkHosts => const [
+    'admin.vitafyhealth.com',
+    'admin.vcareadvocacy.com',
+  ];
 }
