@@ -10,28 +10,84 @@ import 'package:vcare_admin/features/cases/utils/case_note_status_audit.dart';
 import 'package:vcare_admin/features/cases/utils/case_utils.dart';
 import 'package:vcare_admin/features/documents/utils/documents_utils.dart';
 import 'package:vcare_admin/core/styles/vcare_radius.dart';
+import 'package:vcare_admin/shared/utils/extension_functions.dart';
+import 'package:vcare_admin/shared/widgets/common_image.dart';
+import 'package:vcare_admin/shared/widgets/vcare_cached_image.dart';
 
 /// Shared height for status chip, access icon, and row actions on a note card.
 const double kCaseNoteMetaControlHeight = 22;
 
-/// Circular initials avatar used by note rows and the note composer.
+/// Circular avatar used by note rows and the note composer.
 class CaseNoteAvatar extends StatelessWidget {
   const CaseNoteAvatar({
     super.key,
     required this.initials,
+    this.imageUrl,
     this.isComposer = false,
   });
 
   final String initials;
+  final String? imageUrl;
   final bool isComposer;
+
+  static const double _size = 36;
 
   @override
   Widget build(BuildContext context) {
     final tone = isComposer ? context.vcare.secondary : context.vcare.primary;
+    final fallback = _InitialsFill(
+      initials: initials,
+      tone: tone,
+      size: _size,
+    );
 
+    final url = imageUrl?.trim() ?? '';
+    final Widget child;
+    if (url.isUrl) {
+      child = VCareCachedImage(
+        imageUrl: url,
+        fit: BoxFit.cover,
+        fadeInDuration: Duration.zero,
+        errorWidget: fallback,
+        placeholder: fallback,
+      );
+    } else if (url.isNotEmpty) {
+      child = CommonImage(
+        assetsOrUrlOrPath: url,
+        width: _size,
+        height: _size,
+        fit: BoxFit.cover,
+      );
+    } else {
+      child = fallback;
+    }
+
+    return ClipOval(
+      child: SizedBox(
+        width: _size,
+        height: _size,
+        child: child,
+      ),
+    );
+  }
+}
+
+class _InitialsFill extends StatelessWidget {
+  const _InitialsFill({
+    required this.initials,
+    required this.tone,
+    required this.size,
+  });
+
+  final String initials;
+  final Color tone;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      width: 36,
-      height: 36,
+      width: size,
+      height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.12),
@@ -57,6 +113,7 @@ class CaseNoteCard extends StatelessWidget {
     this.readOnly = false,
     this.isTogglingAccess = false,
     this.actionsEnabled = true,
+    this.highlighted = false,
     this.onEdit,
     this.onDelete,
     this.onToggleAccess,
@@ -68,6 +125,7 @@ class CaseNoteCard extends StatelessWidget {
   final bool readOnly;
   final bool isTogglingAccess;
   final bool actionsEnabled;
+  final bool highlighted;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
   final VoidCallback? onToggleAccess;
@@ -82,10 +140,13 @@ class CaseNoteCard extends StatelessWidget {
     final canToggleAccessInline =
         showWorkflowMeta && note.canEdit && !readOnly && onToggleAccess != null;
 
-    return Row(
+    final card = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CaseNoteAvatar(initials: note.authorInitials),
+        CaseNoteAvatar(
+          initials: note.authorInitials,
+          imageUrl: note.authorProfilePreviewLink,
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -174,6 +235,24 @@ class CaseNoteCard extends StatelessWidget {
           ),
         ),
       ],
+    );
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+      padding: highlighted ? const EdgeInsets.all(8) : EdgeInsets.zero,
+      decoration: BoxDecoration(
+        color: highlighted
+            ? vcare.primary.withValues(alpha: 0.08)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: highlighted
+              ? vcare.primary.withValues(alpha: 0.35)
+              : Colors.transparent,
+        ),
+      ),
+      child: card,
     );
   }
 }

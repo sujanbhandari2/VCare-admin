@@ -27,10 +27,12 @@ class CaseNotesTab extends ConsumerStatefulWidget {
     super.key,
     required this.caseId,
     this.clonedFromCaseId,
+    this.highlightNoteId,
   });
 
   final String caseId;
   final String? clonedFromCaseId;
+  final String? highlightNoteId;
 
   @override
   ConsumerState<CaseNotesTab> createState() => _CaseNotesTabState();
@@ -38,18 +40,27 @@ class CaseNotesTab extends ConsumerStatefulWidget {
 
 class _CaseNotesTabState extends ConsumerState<CaseNotesTab> {
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey _highlightKey = GlobalKey();
 
   String? _editingNoteId;
   bool _showSourceNotes = false;
+  bool _highlightActive = false;
+  bool _didScrollToHighlight = false;
 
   String? get _sourceCaseId {
     final id = widget.clonedFromCaseId?.trim();
     return (id == null || id.isEmpty) ? null : id;
   }
 
+  String? get _normalizedHighlightId {
+    final id = widget.highlightNoteId?.trim();
+    return (id == null || id.isEmpty) ? null : id;
+  }
+
   @override
   void initState() {
     super.initState();
+    _highlightActive = _normalizedHighlightId != null;
     // Notes may already be cached, in which case the listener never fires.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -57,6 +68,32 @@ class _CaseNotesTabState extends ConsumerState<CaseNotesTab> {
         ref.read(caseNotesStateProvider(widget.caseId)).notes,
       );
       if (status != null) _applyHeaderStatus(status);
+      _tryScrollToHighlightedNote();
+    });
+  }
+
+  void _tryScrollToHighlightedNote() {
+    final highlightId = _normalizedHighlightId;
+    if (highlightId == null || _didScrollToHighlight || _showSourceNotes) {
+      return;
+    }
+    final notes = ref.read(caseNotesStateProvider(widget.caseId)).notes;
+    if (notes.every((note) => note.id != highlightId)) return;
+
+    _didScrollToHighlight = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _highlightKey.currentContext;
+      if (target == null || !mounted) return;
+      Scrollable.ensureVisible(
+        target,
+        duration: const Duration(milliseconds: 350),
+        alignment: 0.2,
+        curve: Curves.easeOutCubic,
+      );
+      Future<void>.delayed(const Duration(seconds: 3), () {
+        if (!mounted) return;
+        setState(() => _highlightActive = false);
+      });
     });
   }
 
@@ -238,6 +275,10 @@ class _CaseNotesTabState extends ConsumerState<CaseNotesTab> {
     ref.listen(
       caseNotesStateProvider(widget.caseId).select((s) => s.notes.length),
       (previous, next) {
+        if (_normalizedHighlightId != null) {
+          _tryScrollToHighlightedNote();
+          return;
+        }
         if (next > 0 && !_showSourceNotes) _scrollToBottom();
       },
     );
@@ -343,7 +384,13 @@ class _CaseNotesTabState extends ConsumerState<CaseNotesTab> {
           )
         else
           CaseNoteCard(
+            key: state.notes[i].id == _normalizedHighlightId
+                ? _highlightKey
+                : null,
             note: state.notes[i],
+            highlighted:
+                _highlightActive &&
+                state.notes[i].id == _normalizedHighlightId,
             actionsEnabled: !state.mutating,
             isTogglingAccess:
                 state.accessTogglingNoteId == state.notes[i].id,

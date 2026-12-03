@@ -72,6 +72,9 @@ class ApiEndpoints {
   static String referralCaseNoteTagUsers(String caseId) =>
       "referral-cases/$caseId/notes/tag-users";
 
+  /// Public tagged-note email-link context (no auth).
+  static const String taggedNotesContext = "tagged-notes/context";
+
   static String agentClientMemberships(String id) =>
       "agents/clients/$id/memberships";
   static String agentClientTransactions(String id) =>

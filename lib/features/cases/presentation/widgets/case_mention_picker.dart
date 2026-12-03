@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:vcare_admin/core/styles/vcare_theme.dart';
 import 'package:vcare_admin/features/cases/domain/entities/case_note.dart';
+import 'package:vcare_admin/features/cases/presentation/widgets/case_note_card.dart';
 import 'package:vcare_admin/core/styles/vcare_radius.dart';
 
 /// Fixed row height (avatar + two text lines + vertical padding).
@@ -180,20 +181,11 @@ class _UserListState extends State<_UserList> {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Row(
                       children: [
-                        CircleAvatar(
-                          radius: 14,
-                          backgroundColor:
-                              vcare.primary.withValues(alpha: 0.12),
-                          child: Text(
-                            user.displayName.isNotEmpty
-                                ? user.displayName[0].toUpperCase()
-                                : '?',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: vcare.primary,
-                            ),
-                          ),
+                        CaseNoteAvatar(
+                          initials: user.displayName.isNotEmpty
+                              ? user.displayName[0].toUpperCase()
+                              : '?',
+                          imageUrl: user.profilePhotoUrl,
                         ),
                         const SizedBox(width: 10),
                         Expanded(

@@ -23,4 +23,10 @@ class UatConfiguration extends Configuration {
 
   @override
   String get apiBaseUrl => apiBaseUrlV1;
+
+  @override
+  List<String> get defaultAdminPortalLinkHosts => const [
+    'uat-admin.vitafyhealth.com',
+    'uat-admin.vcareadvocacy.com',
+  ];
 }

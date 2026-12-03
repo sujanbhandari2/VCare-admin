@@ -1,9 +1,15 @@
 class CaseNoteAuthorModel {
-  const CaseNoteAuthorModel({this.id, this.name, this.profilePreviewLink});
+  const CaseNoteAuthorModel({
+    this.id,
+    this.name,
+    this.profilePreviewLink,
+    this.profileImage,
+  });
 
   final String? id;
   final String? name;
   final String? profilePreviewLink;
+  final String? profileImage;
 
   /// Parses author as string id or `{id, name, profilePreviewLink}`.
   static CaseNoteAuthorModel? parse(dynamic value) {
@@ -19,8 +25,9 @@ class CaseNoteAuthorModel {
       final json = Map<String, dynamic>.from(value);
       return CaseNoteAuthorModel(
         id: _optionalString(json['id']),
-        name: _optionalString(json['name']),
+        name: _optionalString(json['name'] ?? json['fullName']),
         profilePreviewLink: _optionalString(json['profilePreviewLink']),
+        profileImage: _optionalString(json['profileImage']),
       );
     }
 
@@ -149,6 +156,7 @@ class CaseNoteTagUserModel {
     this.firstName,
     this.lastName,
     this.profileImage,
+    this.profilePreviewLink,
     this.role,
   });
 
@@ -157,6 +165,7 @@ class CaseNoteTagUserModel {
   final String? firstName;
   final String? lastName;
   final String? profileImage;
+  final String? profilePreviewLink;
   final String? role;
 
   factory CaseNoteTagUserModel.fromJson(Map<String, dynamic> json) {
@@ -166,6 +175,7 @@ class CaseNoteTagUserModel {
       firstName: _optionalString(json['firstName']),
       lastName: _optionalString(json['lastName']),
       profileImage: _optionalString(json['profileImage']),
+      profilePreviewLink: _optionalString(json['profilePreviewLink']),
       role: _optionalString(json['role']),
     );
   }

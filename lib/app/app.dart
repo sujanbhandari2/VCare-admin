@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vcare_admin/app/router/app_router.dart';
 import 'package:vcare_admin/app/router/app_router_provider.dart';
 import 'package:vcare_admin/core/config/flavor/flavor.dart';
+import 'package:vcare_admin/core/deep_linking/app_deep_link_listener.dart';
 import 'package:vcare_admin/core/styles/app_theme.dart';
 import 'package:vcare_admin/core/styles/vcare_scroll_behavior.dart';
 import 'package:vcare_admin/core/styles/text_scale_provider.dart';
@@ -91,12 +92,14 @@ class _MyAppState extends ConsumerState<MyApp> {
       locale: locale,
       builder: (context, child) {
         final mediaQuery = MediaQuery.of(context);
-        return VcareKeyboardDismissScope(
-          child: MediaQuery(
-            data: mediaQuery.copyWith(
-              textScaler: TextScaler.linear(textScale.factor),
+        return AppDeepLinkListener(
+          child: VcareKeyboardDismissScope(
+            child: MediaQuery(
+              data: mediaQuery.copyWith(
+                textScaler: TextScaler.linear(textScale.factor),
+              ),
+              child: child ?? const SizedBox.shrink(),
             ),
-            child: child ?? const SizedBox.shrink(),
           ),
         );
       },
