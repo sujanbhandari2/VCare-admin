@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -265,6 +266,12 @@ class CaseFileRepositoryImpl implements CaseFileRepository {
       cancelToken: cancelToken,
     );
 
+    if (!ResponseValidator.isValidResponse(response) &&
+        response.data is List<int>) {
+      try {
+        response.data = jsonDecode(utf8.decode(response.data as List<int>));
+      } catch (_) {}
+    }
     ResponseValidator.ensureValid(response);
 
     final data = response.data;

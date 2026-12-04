@@ -32,6 +32,12 @@ class _TestConfiguration extends Configuration {
 
   @override
   String get defaultTenantSlug => 'vcare-advocacy';
+
+  @override
+  List<String> get defaultAdminPortalLinkHosts => const [
+    'dev-admin.vitafyhealth.com',
+    'dev-admin.vcareadvocacy.com',
+  ];
 }
 
 void main() {
@@ -93,7 +99,7 @@ void main() {
         find.byKey(const Key('brand-primary')),
       );
       expect(
-        coloredBox.color?.toARGB32(),
+        coloredBox.color.toARGB32(),
         theme.colorScheme.primary.toARGB32(),
       );
     });

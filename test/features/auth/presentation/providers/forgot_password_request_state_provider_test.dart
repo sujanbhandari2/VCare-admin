@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,7 +7,6 @@ import 'package:vcare_admin/features/auth/presentation/providers/forgot_password
 import 'package:vcare_admin/core/services/network/typedefs/response_or_exception.dart';
 
 import '../../../../fixtures/repositories/fake_auth_repository.dart';
-import '../../../../fixtures/repository_fixtures.dart';
 
 void main() {
   group('ForgotPasswordRequestStateNotifier', () {

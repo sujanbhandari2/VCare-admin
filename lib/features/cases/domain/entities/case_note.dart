@@ -1,4 +1,5 @@
 import 'package:vcare_admin/features/cases/domain/entities/referral_case.dart';
+import 'package:vcare_admin/features/cases/domain/entities/case_attached_file.dart';
 
 /// A note on a referral case.
 class CaseNote {
@@ -89,18 +90,26 @@ class CaseNote {
   }
 }
 
-class CaseNoteFile {
+class CaseNoteFile implements CaseAttachedFileLike {
   const CaseNoteFile({
     required this.id,
     required this.name,
     required this.url,
+    this.previewLink,
     this.note,
   });
 
+  @override
   final String id;
+  @override
   final String name;
   final String url;
+  @override
+  final String? previewLink;
   final String? note;
+
+  @override
+  String? get storageUrl => url;
 }
 
 class CaseNoteTag {

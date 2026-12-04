@@ -56,6 +56,14 @@ void main() {
       );
       expect(
         AppDeepLinkUri.toAppPath(
+          Uri.parse(
+            'https://qa-admin.vitafyhealth.com/tagged-notes/admin?token=abc',
+          ),
+        ),
+        '/tagged-notes/admin?token=abc',
+      );
+      expect(
+        AppDeepLinkUri.toAppPath(
           Uri.parse('https://qa-admin.vitafyhealth.com/cases/1'),
         ),
         '/cases/1',

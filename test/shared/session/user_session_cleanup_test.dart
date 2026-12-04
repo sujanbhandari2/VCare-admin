@@ -29,6 +29,12 @@ class _TestConfiguration extends Configuration {
 
   @override
   Flavor get flavor => Flavor.dev;
+
+  @override
+  List<String> get defaultAdminPortalLinkHosts => const [
+    'dev-admin.vitafyhealth.com',
+    'dev-admin.vcareadvocacy.com',
+  ];
 }
 
 void main() {

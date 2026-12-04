@@ -236,7 +236,8 @@ class AppRouter {
     final isCaseDeepLink =
         location == cases ||
         (location.startsWith('$cases/') && location != caseCreate);
-    final isTaggedNotesDeepLink = location == taggedNotes;
+    final isTaggedNotesDeepLink =
+        location == taggedNotes || location.startsWith('$taggedNotes/');
     if (isCaseDeepLink || isTaggedNotesDeepLink) {
       container
           .read(appDeepLinkCoordinatorProvider.notifier)
@@ -294,6 +295,19 @@ class AppRouter {
             token: state.uri.queryParameters['token'] ?? '',
           ),
         ),
+        routes: [
+          // Audience variants from email links, e.g. `/tagged-notes/admin?token=`.
+          GoRoute(
+            path: ':audience',
+            name: '$taggedNotesName-audience',
+            pageBuilder: (_, state) => _pageBuilder(
+              state: state,
+              child: TaggedNotesDeepLinkScreen(
+                token: state.uri.queryParameters['token'] ?? '',
+              ),
+            ),
+          ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, state, shell) =>

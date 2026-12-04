@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 import 'package:vcare_admin/core/styles/vcare_theme.dart';
 import 'package:vcare_admin/features/cases/domain/entities/case_note.dart';
+import 'package:vcare_admin/features/cases/presentation/widgets/case_note_attachment_preview_dialog.dart';
+import 'package:vcare_admin/features/cases/presentation/widgets/case_note_file_image.dart';
 import 'package:vcare_admin/features/cases/presentation/widgets/case_note_mention_content.dart';
 import 'package:vcare_admin/features/cases/presentation/widgets/case_status_chip.dart';
+import 'package:vcare_admin/features/cases/utils/case_attached_file_download.dart';
+import 'package:vcare_admin/features/cases/utils/case_note_file_utils.dart';
 import 'package:vcare_admin/features/cases/utils/case_note_status_audit.dart';
 import 'package:vcare_admin/features/cases/utils/case_utils.dart';
-import 'package:vcare_admin/features/documents/utils/documents_utils.dart';
 import 'package:vcare_admin/core/styles/vcare_radius.dart';
 import 'package:vcare_admin/shared/utils/extension_functions.dart';
 import 'package:vcare_admin/shared/widgets/common_image.dart';
@@ -497,7 +500,7 @@ class _CaseNoteActionButton extends StatelessWidget {
   }
 }
 
-/// Attachment links rendered inline under a note body.
+/// Attachment chips rendered inline under a note body.
 class CaseNoteFileLinks extends StatelessWidget {
   const CaseNoteFileLinks({super.key, required this.files});
 
@@ -507,31 +510,92 @@ class CaseNoteFileLinks extends StatelessWidget {
   Widget build(BuildContext context) {
     return Wrap(
       spacing: 12,
-      runSpacing: 6,
+      runSpacing: 8,
       children: [
-        for (final file in files)
-          _CaseNoteFileLink(name: file.name, url: file.url.trim()),
+        for (final file in files) _CaseNoteFileLink(file: file),
       ],
     );
   }
 }
 
-class _CaseNoteFileLink extends StatelessWidget {
-  const _CaseNoteFileLink({required this.name, required this.url});
+class _CaseNoteFileLink extends ConsumerWidget {
+  const _CaseNoteFileLink({required this.file});
 
-  final String name;
-  final String url;
+  final CaseNoteFile file;
+
+  static const double _thumbSize = 48;
+
+  Future<void> _onTap(BuildContext context, WidgetRef ref) async {
+    if (file.isImageAttachment) {
+      await previewCaseAttachedImageInApp(context, ref, file: file);
+      return;
+    }
+
+    if (!file.canOpenAttachment) return;
+
+    await showCaseNoteAttachmentDownloadDialog(context, ref, file: file);
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final canOpen = url.isNotEmpty && isDocumentNetworkUrl(url);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isImage = file.isImageAttachment;
+    final canOpen = isImage
+        ? file.networkPreviewUrl != null ||
+            file.prefersAuthenticatedImageLoad ||
+            file.canOpenAttachment
+        : file.canOpenAttachment;
     final vcare = context.vcare;
     final linkColor = canOpen ? vcare.primary : vcare.foreground;
 
+    if (isImage) {
+      return InkWell(
+        onTap: () => _onTap(context, ref),
+        borderRadius: VCareRadius.lgAll,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 220),
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            border: Border.all(color: vcare.border),
+            borderRadius: VCareRadius.lgAll,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: VCareRadius.mdAll,
+                child: SizedBox(
+                  width: _thumbSize,
+                  height: _thumbSize,
+                  child: CaseNoteFileImage(
+                    file: file,
+                    width: _thumbSize,
+                    height: _thumbSize,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  file.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    color: linkColor,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+            ],
+          ),
+        ),
+      );
+    }
+
     return InkWell(
-      onTap: canOpen
-          ? () => launchUrlString(url, mode: LaunchMode.externalApplication)
-          : null,
+      onTap: canOpen ? () => _onTap(context, ref) : null,
       borderRadius: VCareRadius.smAll,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -539,9 +603,9 @@ class _CaseNoteFileLink extends StatelessWidget {
           Icon(LucideIcons.paperclip, size: 12, color: linkColor),
           const SizedBox(width: 4),
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 200),
+            constraints: const BoxConstraints(maxWidth: 180),
             child: Text(
-              name,
+              file.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -553,6 +617,10 @@ class _CaseNoteFileLink extends StatelessWidget {
               ),
             ),
           ),
+          if (canOpen) ...[
+            const SizedBox(width: 4),
+            Icon(LucideIcons.download, size: 12, color: linkColor),
+          ],
         ],
       ),
     );

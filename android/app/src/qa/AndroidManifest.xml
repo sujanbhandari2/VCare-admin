@@ -10,14 +10,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="qa-admin.vitafyhealth.com" android:pathPrefix="/cases" />
-                <data android:scheme="https" android:host="qa-admin.vitafyhealth.com" android:path="/tagged-notes" />
+                <data android:scheme="https" android:host="qa-admin.vitafyhealth.com" android:pathPrefix="/tagged-notes" />
             </intent-filter>
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="qa-admin.vcareadvocacy.com" android:pathPrefix="/cases" />
-                <data android:scheme="https" android:host="qa-admin.vcareadvocacy.com" android:path="/tagged-notes" />
+                <data android:scheme="https" android:host="qa-admin.vcareadvocacy.com" android:pathPrefix="/tagged-notes" />
             </intent-filter>
         </activity>
     </application>

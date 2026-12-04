@@ -183,7 +183,6 @@ class _CaseDetailScreenState extends ConsumerState<CaseDetailScreen>
               ),
             ),
             SliverFillRemaining(
-              hasScrollBody: false,
               child: VcareErrorStatePanel(
                 title: 'Case not found',
                 message: detailState.error,
