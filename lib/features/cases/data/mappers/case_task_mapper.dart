@@ -10,13 +10,27 @@ extension CaseTaskModelMapper on CaseTaskModel {
       id: id,
       title: title,
       status: statusValue,
-      completed: statusValue == CaseTaskStatus.completed,
+      completed: statusValue == CaseTaskStatus.done,
       assignee: _resolveAssigneeName(assignee),
       assigneeId: assigneeId,
       dueDate: dueDate,
       description: description ?? '',
       priority: priority,
+      isUserCreated: isUserCreated,
     );
+  }
+
+  /// Web `isUserCreatedTaskResponse`: a creator name/email, or a `createdBy`
+  /// id, marks the task as user-created. System queue tasks have neither.
+  bool get isUserCreated {
+    final creatorName = creator?.fullName?.trim() ?? '';
+    if (creatorName.isNotEmpty && creatorName.toLowerCase() != 'system') {
+      return true;
+    }
+    if ((creator?.email?.trim() ?? '').isNotEmpty) return true;
+    if ((creator?.id?.trim() ?? '').isNotEmpty) return true;
+    final createdById = createdBy?.trim() ?? '';
+    return createdById.isNotEmpty && createdById.toLowerCase() != 'system';
   }
 }
 

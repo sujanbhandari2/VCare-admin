@@ -2,27 +2,38 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:vcare_admin/core/styles/vcare_theme.dart';
+import 'package:vcare_admin/features/auth/presentation/providers/admin_auth_session_provider.dart';
 import 'package:vcare_admin/features/my_tasks/domain/entities/my_task.dart';
+import 'package:vcare_admin/features/my_tasks/domain/entities/my_task_link_context.dart';
 import 'package:vcare_admin/features/my_tasks/domain/entities/my_task_mutations.dart';
 import 'package:vcare_admin/features/my_tasks/presentation/providers/my_task_detail_state_provider.dart';
 import 'package:vcare_admin/features/my_tasks/utils/my_task_formatters.dart';
 import 'package:vcare_admin/features/task_detail/presentation/providers/task_detail_assignees_state_provider.dart';
 import 'package:vcare_admin/features/task_detail/presentation/widgets/task_detail_assignee_picker_sheet.dart';
 import 'package:vcare_admin/shared/utils/extension_functions.dart';
+import 'package:vcare_admin/shared/utils/task_due_date_details.dart';
 import 'package:vcare_admin/shared/widgets/app_button.dart';
 import 'package:vcare_admin/shared/widgets/vcare_option_picker_sheet.dart';
 import 'package:vcare_admin/shared/widgets/vcare_toast.dart';
 
 class MyTaskCreateEditSheet extends ConsumerStatefulWidget {
-  const MyTaskCreateEditSheet({super.key, this.existing});
+  const MyTaskCreateEditSheet({super.key, this.existing, this.link});
 
   final MyTask? existing;
 
-  static Future<bool?> show(BuildContext context, {MyTask? existing}) {
+  /// When set (create mode), the task is linked to another record such as a
+  /// referral case, with the web case-flow defaults.
+  final MyTaskLinkContext? link;
+
+  static Future<bool?> show(
+    BuildContext context, {
+    MyTask? existing,
+    MyTaskLinkContext? link,
+  }) {
     return context.showBottomSheet<bool>(
       isScrollControlled: true,
       maxHeightFactor: 0.92,
-      builder: (_) => MyTaskCreateEditSheet(existing: existing),
+      builder: (_) => MyTaskCreateEditSheet(existing: existing, link: link),
     );
   }
 
@@ -50,10 +61,29 @@ class _MyTaskCreateEditSheetState extends ConsumerState<MyTaskCreateEditSheet> {
 
   bool get _isEdit => widget.existing != null;
 
+  /// Linked create flow (e.g. from a case): status is always `TODO` and the
+  /// client is locked, matching the web case drawer.
+  bool get _isLinkedCreate => !_isEdit && widget.link != null;
+
   @override
   void initState() {
     super.initState();
     final existing = widget.existing;
+    final link = widget.link;
+    if (existing == null && link != null) {
+      _titleController.text = link.initialTitle?.trim() ?? '';
+      _descriptionController.text = link.initialDescription?.trim() ?? '';
+
+      final me = ref.read(adminAuthSessionProvider).user;
+      if (me != null && me.id.trim().isNotEmpty) {
+        _assigneeId = me.id.trim();
+        _assigneeLabel = me.displayName;
+      }
+
+      // Web default due is "today"; end of day keeps it in the future.
+      final now = DateTime.now();
+      _dueDate = DateTime(now.year, now.month, now.day, 23, 59);
+    }
     if (existing != null) {
       _titleController.text = existing.title;
       _descriptionController.text = existing.description ?? '';
@@ -179,6 +209,18 @@ class _MyTaskCreateEditSheetState extends ConsumerState<MyTaskCreateEditSheet> {
     final title = _titleController.text.trim();
     setState(() => _saving = true);
 
+    // The API requires `dueDateTimestamp` + `dueDateTimeZone` with every due
+    // date (web `getTaskDueDateDetails`). A new task with no due date falls
+    // back to today, like the web create mapper.
+    final now = DateTime.now();
+    final effectiveDue = _isEdit
+        ? _dueDate
+        : (_dueDate ?? DateTime(now.year, now.month, now.day, 23, 59));
+    final dueDetails = effectiveDue == null
+        ? null
+        : await TaskDueDateDetails.fromLocal(effectiveDue);
+    if (!mounted) return;
+
     if (_isEdit) {
       final existing = widget.existing!;
       await ref
@@ -191,8 +233,10 @@ class _MyTaskCreateEditSheetState extends ConsumerState<MyTaskCreateEditSheet> {
               priority: _priority,
               assignedTo: _assigneeId,
               clearAssignedTo: _assigneeId == null || _assigneeId!.isEmpty,
-              dueDateIso: _dueDate?.toUtc().toIso8601String(),
-              clearDueDate: _dueDate == null,
+              dueDateIso: effectiveDue?.toUtc().toIso8601String(),
+              dueDateTimestampIso: dueDetails?.dueDateTimestamp,
+              dueDateTimeZone: dueDetails?.dueDateTimeZone,
+              clearDueDate: effectiveDue == null,
               category: existing.apiCategory,
               categoryReferenceId: existing.categoryReferenceId,
               clientId: existing.clientId,
@@ -230,10 +274,15 @@ class _MyTaskCreateEditSheetState extends ConsumerState<MyTaskCreateEditSheet> {
           request: MyTaskCreateRequest(
             title: title,
             description: _descriptionController.text,
-            status: _status,
+            status: _isLinkedCreate ? MyTaskStatus.toDo : _status,
             priority: _priority,
             assignedTo: _assigneeId,
-            dueDateIso: _dueDate?.toUtc().toIso8601String(),
+            dueDateIso: effectiveDue?.toUtc().toIso8601String(),
+            dueDateTimestampIso: dueDetails?.dueDateTimestamp,
+            dueDateTimeZone: dueDetails?.dueDateTimeZone,
+            category: widget.link?.category,
+            categoryReferenceId: widget.link?.categoryReferenceId,
+            clientId: widget.link?.clientId,
             initialNote: _noteController.text.trim().isEmpty
                 ? null
                 : _noteController.text.trim(),
@@ -335,6 +384,16 @@ class _MyTaskCreateEditSheetState extends ConsumerState<MyTaskCreateEditSheet> {
                       enabled: !_saving,
                     ),
                     const SizedBox(height: 12),
+                    if (_isLinkedCreate &&
+                        (widget.link!.clientName?.trim().isNotEmpty ??
+                            false)) ...[
+                      _PickerTile(
+                        label: l10n.my_tasks_client,
+                        value: widget.link!.clientName!.trim(),
+                        readOnly: true,
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     _PickerTile(
                       label: l10n.my_tasks_assignee,
                       value: assigneeDisplay,
@@ -361,12 +420,14 @@ class _MyTaskCreateEditSheetState extends ConsumerState<MyTaskCreateEditSheet> {
                       value: _priority.label,
                       onTap: _saving ? null : _pickPriority,
                     ),
-                    const SizedBox(height: 8),
-                    _PickerTile(
-                      label: l10n.my_tasks_status,
-                      value: _status.label,
-                      onTap: _saving ? null : _pickStatus,
-                    ),
+                    if (!_isLinkedCreate) ...[
+                      const SizedBox(height: 8),
+                      _PickerTile(
+                        label: l10n.my_tasks_status,
+                        value: _status.label,
+                        onTap: _saving ? null : _pickStatus,
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     TextField(
                       controller: _noteController,
@@ -422,10 +483,12 @@ class _PickerTile extends StatelessWidget {
     this.errorText,
     this.onTap,
     this.onClear,
+    this.readOnly = false,
   });
 
   final String label;
   final String value;
+  final bool readOnly;
   final String? errorText;
   final VoidCallback? onTap;
   final VoidCallback? onClear;
@@ -485,7 +548,7 @@ class _PickerTile extends StatelessWidget {
                       icon: const Icon(Icons.clear, size: 18),
                       visualDensity: VisualDensity.compact,
                     )
-                  else
+                  else if (!readOnly)
                     Icon(Icons.chevron_right, color: vcare.mutedForeground),
                 ],
               ),

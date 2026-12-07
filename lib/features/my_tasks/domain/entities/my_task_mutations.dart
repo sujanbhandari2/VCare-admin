@@ -8,6 +8,8 @@ class MyTaskCreateRequest {
     this.status = MyTaskStatus.toDo,
     this.priority = MyTaskPriority.medium,
     this.dueDateIso,
+    this.dueDateTimestampIso,
+    this.dueDateTimeZone,
     this.assignedTo,
     this.category,
     this.categoryReferenceId,
@@ -20,6 +22,13 @@ class MyTaskCreateRequest {
   final MyTaskStatus status;
   final MyTaskPriority priority;
   final String? dueDateIso;
+
+  /// Start of the due calendar day (local, as UTC ISO). Required by the API
+  /// together with [dueDateTimeZone] — web `getTaskDueDateDetails`.
+  final String? dueDateTimestampIso;
+
+  /// IANA time zone name, e.g. `Asia/Kathmandu`.
+  final String? dueDateTimeZone;
   final String? assignedTo;
   final String? category;
   final String? categoryReferenceId;
@@ -32,6 +41,8 @@ class MyTaskCreateRequest {
     final trimmedDescription = description?.trim();
     final trimmedAssignee = assignedTo?.trim();
     final trimmedDue = dueDateIso?.trim();
+    final trimmedDueTimestamp = dueDateTimestampIso?.trim();
+    final trimmedDueZone = dueDateTimeZone?.trim();
     final trimmedCategory = category?.trim();
     final trimmedRef = categoryReferenceId?.trim();
     final trimmedClient = clientId?.trim();
@@ -43,6 +54,10 @@ class MyTaskCreateRequest {
       'status': status.apiValue,
       'priority': priority.apiValue,
       if (trimmedDue != null && trimmedDue.isNotEmpty) 'dueDate': trimmedDue,
+      if (trimmedDueTimestamp != null && trimmedDueTimestamp.isNotEmpty)
+        'dueDateTimestamp': trimmedDueTimestamp,
+      if (trimmedDueZone != null && trimmedDueZone.isNotEmpty)
+        'dueDateTimeZone': trimmedDueZone,
       if (trimmedAssignee != null && trimmedAssignee.isNotEmpty)
         'assignedTo': trimmedAssignee,
       if (trimmedCategory != null && trimmedCategory.isNotEmpty)
@@ -64,6 +79,8 @@ class MyTaskUpdateRequest {
     this.status,
     this.priority,
     this.dueDateIso,
+    this.dueDateTimestampIso,
+    this.dueDateTimeZone,
     this.clearDueDate = false,
     this.assignedTo,
     this.clearAssignedTo = false,
@@ -81,6 +98,8 @@ class MyTaskUpdateRequest {
   final MyTaskStatus? status;
   final MyTaskPriority? priority;
   final String? dueDateIso;
+  final String? dueDateTimestampIso;
+  final String? dueDateTimeZone;
   final bool clearDueDate;
   final String? assignedTo;
   final bool clearAssignedTo;
@@ -111,8 +130,16 @@ class MyTaskUpdateRequest {
 
     if (clearDueDate) {
       body['dueDate'] = null;
+      body['dueDateTimestamp'] = null;
+      body['dueDateTimeZone'] = null;
     } else if (dueDateIso != null) {
       body['dueDate'] = dueDateIso;
+      if (dueDateTimestampIso != null) {
+        body['dueDateTimestamp'] = dueDateTimestampIso;
+      }
+      if (dueDateTimeZone != null) {
+        body['dueDateTimeZone'] = dueDateTimeZone;
+      }
     }
 
     if (clearAssignedTo) {

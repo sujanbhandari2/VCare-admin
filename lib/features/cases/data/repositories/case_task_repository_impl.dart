@@ -42,7 +42,11 @@ class CaseTaskRepositoryImpl implements CaseTaskRepository {
         scoped = _forCase(fallback, caseId);
       }
 
-      return scoped.map((model) => model.toEntity()).toList(growable: false);
+      // Web `mapAdminTasksToCaseTasks`: hide system queue tasks.
+      return scoped
+          .where((model) => model.isUserCreated)
+          .map((model) => model.toEntity())
+          .toList(growable: false);
     });
   }
 
@@ -81,96 +85,14 @@ class CaseTaskRepositoryImpl implements CaseTaskRepository {
   }
 
   @override
-  Future<EitherResponseOrException<CaseTask>> createTask({
-    required String caseId,
-    required String clientId,
-    required String title,
-    String? description,
-    required CaseTaskStatus status,
-    required String priority,
-    String? assignedTo,
-    String? dueDate,
-    CancelToken? cancelToken,
-  }) {
-    return safeNetworkCall(() async {
-      final trimmedDescription = description?.trim();
-      final trimmedAssignee = assignedTo?.trim();
-      final trimmedDueDate = dueDate?.trim();
-
-      final response = await apiClient.post(
-        ApiEndpoints.tasks,
-        JsonRequestBody({
-          'title': title.trim(),
-          if (trimmedDescription != null && trimmedDescription.isNotEmpty)
-            'description': trimmedDescription,
-          'status': status.apiValue,
-          'priority': priority.trim().toUpperCase(),
-          if (trimmedAssignee != null && trimmedAssignee.isNotEmpty)
-            'assignedTo': trimmedAssignee,
-          if (trimmedDueDate != null && trimmedDueDate.isNotEmpty)
-            'dueDate': trimmedDueDate,
-          'category': caseTaskCategory,
-          'categoryReferenceId': caseId,
-          'clientId': clientId,
-        }),
-        isAuthenticated: true,
-        cancelToken: cancelToken,
-      );
-
-      final model = ResponseValidator.parse(
-        response,
-        (data) => CaseTaskModel.fromJson(
-          Map<String, dynamic>.from(data as Map),
-        ),
-        dataValidator: CaseTaskModel.isValidApiData,
-      );
-
-      return model.toEntity();
-    });
-  }
-
-  @override
-  Future<EitherResponseOrException<CaseTask>> updateTask(
+  Future<EitherResponseOrException<CaseTask>> completeTask(
     String taskId, {
-    String? title,
-    String? description,
-    CaseTaskStatus? status,
-    String? priority,
-    String? assignedTo,
-    bool clearAssignedTo = false,
-    String? dueDate,
-    String? clientId,
-    String? caseId,
     CancelToken? cancelToken,
   }) {
     return safeNetworkCall(() async {
-      final trimmedTitle = title?.trim();
-      final trimmedDescription = description?.trim();
-      final trimmedPriority = priority?.trim();
-      final trimmedAssignee = assignedTo?.trim();
-      final trimmedDueDate = dueDate?.trim();
-      final trimmedClientId = clientId?.trim();
-      final trimmedCaseId = caseId?.trim();
-
       final response = await apiClient.patch(
         ApiEndpoints.task(taskId),
-        JsonRequestBody({
-          if (trimmedTitle != null && trimmedTitle.isNotEmpty)
-            'title': trimmedTitle,
-          if (description != null) 'description': trimmedDescription,
-          if (status != null) 'status': status.apiValue,
-          if (trimmedPriority != null && trimmedPriority.isNotEmpty)
-            'priority': trimmedPriority.toUpperCase(),
-          if (clearAssignedTo)
-            'assignedTo': null
-          else if (trimmedAssignee != null)
-            'assignedTo': trimmedAssignee.isEmpty ? null : trimmedAssignee,
-          if (dueDate != null) 'dueDate': trimmedDueDate,
-          if (trimmedClientId != null && trimmedClientId.isNotEmpty)
-            'clientId': trimmedClientId,
-          if (trimmedCaseId != null && trimmedCaseId.isNotEmpty)
-            'categoryReferenceId': trimmedCaseId,
-        }),
+        JsonRequestBody({'status': CaseTaskStatus.done.apiValue}),
         isAuthenticated: true,
         cancelToken: cancelToken,
       );

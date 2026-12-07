@@ -1,21 +1,23 @@
 /// Task status for case-linked tasks (UI values).
+///
+/// Mirrors the web `TaskStatus` (`to_do` / `in_progress` / `done`).
 enum CaseTaskStatus {
-  submitted,
+  toDo,
   inProgress,
-  completed,
+  done,
   cancelled;
 
   String get apiValue => switch (this) {
-    CaseTaskStatus.submitted => 'NEW',
+    CaseTaskStatus.toDo => 'TODO',
     CaseTaskStatus.inProgress => 'IN_PROGRESS',
-    CaseTaskStatus.completed => 'COMPLETED',
+    CaseTaskStatus.done => 'DONE',
     CaseTaskStatus.cancelled => 'CANCELLED',
   };
 
   String get label => switch (this) {
-    CaseTaskStatus.submitted => 'Submitted',
+    CaseTaskStatus.toDo => 'Open',
     CaseTaskStatus.inProgress => 'In Progress',
-    CaseTaskStatus.completed => 'Completed',
+    CaseTaskStatus.done => 'Done',
     CaseTaskStatus.cancelled => 'Cancelled',
   };
 
@@ -23,15 +25,18 @@ enum CaseTaskStatus {
     switch (value?.trim().toUpperCase()) {
       case 'IN_PROGRESS':
         return CaseTaskStatus.inProgress;
+      case 'DONE':
       case 'COMPLETED':
-        return CaseTaskStatus.completed;
+        return CaseTaskStatus.done;
       case 'CANCELLED':
       case 'CANCELED':
         return CaseTaskStatus.cancelled;
+      case 'TODO':
       case 'NEW':
-      case 'SUBMITTED':
+      case 'REMINDED':
+      case 'SNOOZED':
       default:
-        return CaseTaskStatus.submitted;
+        return CaseTaskStatus.toDo;
     }
   }
 }
@@ -48,6 +53,7 @@ class CaseTask {
     this.dueDate,
     this.description = '',
     this.priority,
+    this.isUserCreated = true,
   });
 
   final String id;
@@ -60,6 +66,10 @@ class CaseTask {
   final String description;
   final String? priority;
 
+  /// Web `isUserCreatedTask`: system queue tasks have no creator (or are
+  /// created by "System") and are hidden from the case Tasks tab.
+  final bool isUserCreated;
+
   CaseTask copyWith({
     String? id,
     String? title,
@@ -70,6 +80,7 @@ class CaseTask {
     String? dueDate,
     String? description,
     String? priority,
+    bool? isUserCreated,
   }) {
     return CaseTask(
       id: id ?? this.id,
@@ -81,6 +92,7 @@ class CaseTask {
       dueDate: dueDate ?? this.dueDate,
       description: description ?? this.description,
       priority: priority ?? this.priority,
+      isUserCreated: isUserCreated ?? this.isUserCreated,
     );
   }
 }

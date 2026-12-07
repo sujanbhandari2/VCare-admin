@@ -16,7 +16,7 @@ class CaseTaskStatusBadge extends StatelessWidget {
     final vcare = context.vcare;
 
     final (Color background, Color foreground) = switch (status) {
-      CaseTaskStatus.submitted => (
+      CaseTaskStatus.toDo => (
         vcare.infoScale.s100,
         vcare.infoScale.s700,
       ),
@@ -24,7 +24,7 @@ class CaseTaskStatusBadge extends StatelessWidget {
         vcare.warningScale.s100,
         vcare.warningScale.s700,
       ),
-      CaseTaskStatus.completed => (vcare.muted, vcare.foreground),
+      CaseTaskStatus.done => (vcare.muted, vcare.foreground),
       CaseTaskStatus.cancelled => (
         vcare.dangerScale.s100,
         vcare.dangerScale.s700,
@@ -40,7 +40,7 @@ class CaseTaskStatusBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (status == CaseTaskStatus.completed) ...[
+          if (status == CaseTaskStatus.done) ...[
             Icon(LucideIcons.checkCircle, size: 11, color: foreground),
             const SizedBox(width: 4),
           ],

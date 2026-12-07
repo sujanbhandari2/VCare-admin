@@ -22,7 +22,7 @@ class CaseTasksStateData {
   bool get isRefreshing => fetchOperation.isLoading && tasks.isNotEmpty;
 
   int get completedCount =>
-      tasks.where((task) => task.status == CaseTaskStatus.completed).length;
+      tasks.where((task) => task.status == CaseTaskStatus.done).length;
 
   String? get error =>
       mutationOperation.errorMessage ?? fetchOperation.errorMessage;
