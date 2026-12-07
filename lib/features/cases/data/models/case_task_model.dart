@@ -12,6 +12,8 @@ class CaseTaskModel {
     this.category,
     this.categoryReferenceId,
     this.clientId,
+    this.createdBy,
+    this.creator,
     this.createdAt,
     this.updatedAt,
   });
@@ -27,6 +29,8 @@ class CaseTaskModel {
   final String? category;
   final String? categoryReferenceId;
   final String? clientId;
+  final String? createdBy;
+  final CaseTaskAssigneeModel? creator;
   final String? createdAt;
   final String? updatedAt;
 
@@ -49,6 +53,12 @@ class CaseTaskModel {
       category: _optionalString(json['category']),
       categoryReferenceId: _optionalString(json['categoryReferenceId']),
       clientId: _optionalString(json['clientId']),
+      createdBy: json['createdBy'] is Map
+          ? null
+          : _optionalString(json['createdBy']),
+      creator: CaseTaskAssigneeModel.parsePerson(
+        json['creator'] ?? json['createdByUser'] ?? json['createdBy'],
+      ),
       createdAt: _optionalString(json['createdAt']),
       updatedAt: _optionalString(json['updatedAt']),
     );
@@ -71,9 +81,16 @@ class CaseTaskAssigneeModel {
   final String? email;
 
   factory CaseTaskAssigneeModel.fromJson(Map<String, dynamic> json) {
+    final composedName = [
+      _optionalString(json['firstName']),
+      _optionalString(json['lastName']),
+    ].whereType<String>().join(' ').trim();
+
     return CaseTaskAssigneeModel(
       id: _optionalString(json['id']),
-      fullName: _optionalString(json['fullName'] ?? json['name']),
+      fullName:
+          _optionalString(json['fullName'] ?? json['name']) ??
+          (composedName.isEmpty ? null : composedName),
       email: _optionalString(json['email']),
     );
   }

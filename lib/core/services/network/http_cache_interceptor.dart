@@ -75,8 +75,11 @@ class CacheInterceptor extends Interceptor {
     Response<dynamic> response,
     ResponseInterceptorHandler handler,
   ) {
-    // Only cache successful responses
-    if (_isResponseSuccessful(response)) {
+    // Only cache successful, non-binary responses
+    final isBinary =
+        response.requestOptions.responseType == ResponseType.bytes ||
+        response.requestOptions.responseType == ResponseType.stream;
+    if (!isBinary && _isResponseSuccessful(response)) {
       _logResponse(response, 'network');
       _cacheIt(response);
     }

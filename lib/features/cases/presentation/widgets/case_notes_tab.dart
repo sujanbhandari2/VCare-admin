@@ -28,11 +28,13 @@ class CaseNotesTab extends ConsumerStatefulWidget {
     required this.caseId,
     this.clonedFromCaseId,
     this.highlightNoteId,
+    this.onRefresh,
   });
 
   final String caseId;
   final String? clonedFromCaseId;
   final String? highlightNoteId;
+  final Future<void> Function()? onRefresh;
 
   @override
   ConsumerState<CaseNotesTab> createState() => _CaseNotesTabState();
@@ -68,39 +70,26 @@ class _CaseNotesTabState extends ConsumerState<CaseNotesTab> {
         ref.read(caseNotesStateProvider(widget.caseId)).notes,
       );
       if (status != null) _applyHeaderStatus(status);
-      _tryScrollToHighlightedNote();
+      _scrollToInitialPosition();
     });
   }
 
-  void _tryScrollToHighlightedNote() {
-    final highlightId = _normalizedHighlightId;
-    if (highlightId == null || _didScrollToHighlight || _showSourceNotes) {
-      return;
-    }
-    final notes = ref.read(caseNotesStateProvider(widget.caseId)).notes;
-    if (notes.every((note) => note.id != highlightId)) return;
-
-    _didScrollToHighlight = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = _highlightKey.currentContext;
-      if (target == null || !mounted) return;
-      Scrollable.ensureVisible(
-        target,
-        duration: const Duration(milliseconds: 350),
-        alignment: 0.2,
-        curve: Curves.easeOutCubic,
-      );
-      Future<void>.delayed(const Duration(seconds: 3), () {
-        if (!mounted) return;
-        setState(() => _highlightActive = false);
-      });
-    });
-  }
+  ScrollController get _listScrollController => _scrollController;
 
   @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _scrollToInitialPosition() {
+    if (_showSourceNotes) return;
+    if (_normalizedHighlightId != null) {
+      _tryScrollToHighlightedNote();
+      return;
+    }
+    final notes = ref.read(caseNotesStateProvider(widget.caseId)).notes;
+    if (notes.isNotEmpty) _scrollToBottom();
   }
 
   void _applyHeaderStatus(CaseStatus status) {
@@ -109,12 +98,20 @@ class _CaseNotesTabState extends ConsumerState<CaseNotesTab> {
         .applyNoteStatus(status);
   }
 
-  void _scrollToBottom() {
+  void _scrollToBottom({int attempt = 0}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scrollController.hasClients) return;
-      final position = _scrollController.position;
-      if (!position.hasContentDimensions) return;
-      _scrollController.jumpTo(position.maxScrollExtent);
+      if (!mounted) return;
+      final controller = _listScrollController;
+      if (!controller.hasClients) {
+        if (attempt < 8) _scrollToBottom(attempt: attempt + 1);
+        return;
+      }
+      final position = controller.position;
+      if (!position.hasContentDimensions) {
+        if (attempt < 8) _scrollToBottom(attempt: attempt + 1);
+        return;
+      }
+      controller.jumpTo(position.maxScrollExtent);
     });
   }
 
@@ -131,6 +128,48 @@ class _CaseNotesTabState extends ConsumerState<CaseNotesTab> {
     if (next) {
       ref.read(caseNotesStateProvider(sourceId).notifier).fetchNotes();
     }
+  }
+
+  void _tryScrollToHighlightedNote() {
+    final highlightId = _normalizedHighlightId;
+    if (highlightId == null || _didScrollToHighlight || _showSourceNotes) {
+      return;
+    }
+    final notes = ref.read(caseNotesStateProvider(widget.caseId)).notes;
+    if (notes.every((note) => note.id != highlightId)) return;
+
+    _didScrollToHighlight = true;
+    _revealHighlightedNote();
+  }
+
+  void _revealHighlightedNote({int attempt = 0}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final controller = _listScrollController;
+      final target = _highlightKey.currentContext;
+      final renderObject = target?.findRenderObject();
+
+      if (controller.hasClients &&
+          renderObject is RenderBox &&
+          renderObject.hasSize) {
+        Scrollable.ensureVisible(
+          target!,
+          duration: const Duration(milliseconds: 350),
+          alignment: 0.2,
+          curve: Curves.easeOutCubic,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+        );
+        Future<void>.delayed(const Duration(seconds: 3), () {
+          if (!mounted) return;
+          setState(() => _highlightActive = false);
+        });
+        return;
+      }
+
+      if (attempt < 8) {
+        _revealHighlightedNote(attempt: attempt + 1);
+      }
+    });
   }
 
   Future<void> _toggleAccess(CaseNote note) async {
@@ -273,13 +312,28 @@ class _CaseNotesTabState extends ConsumerState<CaseNotesTab> {
     final summarizeTooltip = summarizeNotesButtonTooltip(eligibleSummarizeCount);
 
     ref.listen(
+      caseNotesStateProvider(widget.caseId).select((s) => s.isInitialLoading),
+      (previous, next) {
+        if (next) return;
+        if (_showSourceNotes) return;
+        if (_normalizedHighlightId != null) {
+          _tryScrollToHighlightedNote();
+        } else {
+          _scrollToBottom();
+        }
+      },
+    );
+
+    ref.listen(
       caseNotesStateProvider(widget.caseId).select((s) => s.notes.length),
       (previous, next) {
         if (_normalizedHighlightId != null) {
           _tryScrollToHighlightedNote();
           return;
         }
-        if (next > 0 && !_showSourceNotes) _scrollToBottom();
+        if (previous != next && next > 0 && !_showSourceNotes) {
+          _scrollToBottom();
+        }
       },
     );
 
@@ -307,26 +361,37 @@ class _CaseNotesTabState extends ConsumerState<CaseNotesTab> {
           onSummarize: _summarizeNotes,
         ),
         Expanded(
-          child: ListView(
-            controller: _scrollController,
-            physics: VcareRefreshScrollView.physics,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            children: _showSourceNotes && sourceId != null
-                ? [
-                    _SourceNotesPanel(
-                      title: 'Notes from source case '
-                          '${formatCaseNumber(sourceId)}',
-                      state: sourceState!,
-                      onRetry: () => ref
-                          .read(caseNotesStateProvider(sourceId).notifier)
-                          .fetchNotes(),
-                    ),
-                  ]
-                : _buildNotes(state),
+          child: _wrapRefresh(
+            ListView(
+              controller: _scrollController,
+              physics: VcareRefreshScrollView.physics,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              children: _showSourceNotes && sourceId != null
+                  ? [
+                      _SourceNotesPanel(
+                        title: 'Notes from source case '
+                            '${formatCaseNumber(sourceId)}',
+                        state: sourceState!,
+                        onRetry: () => ref
+                            .read(caseNotesStateProvider(sourceId).notifier)
+                            .fetchNotes(),
+                      ),
+                    ]
+                  : _buildNotes(state),
+            ),
           ),
         ),
         CaseNoteComposer(caseId: widget.caseId),
       ],
+    );
+  }
+
+  Widget _wrapRefresh(Widget scrollable) {
+    final onRefresh = widget.onRefresh;
+    if (onRefresh == null) return scrollable;
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: scrollable,
     );
   }
 

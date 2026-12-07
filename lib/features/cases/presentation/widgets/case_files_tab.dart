@@ -21,10 +21,12 @@ class CaseFilesTab extends ConsumerWidget {
     super.key,
     required this.caseId,
     required this.clientId,
+    this.onRefresh,
   });
 
   final String caseId;
   final String clientId;
+  final Future<void> Function()? onRefresh;
 
   Future<void> _confirmDelete(
     BuildContext context,
@@ -76,7 +78,7 @@ class CaseFilesTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(caseFilesStateProvider(caseId));
 
-    return ListView(
+    final listView = ListView(
       physics: VcareRefreshScrollView.physics,
       padding: EdgeInsets.fromLTRB(
         20,
@@ -145,5 +147,8 @@ class CaseFilesTab extends ConsumerWidget {
           ],
       ],
     );
+
+    if (onRefresh == null) return listView;
+    return RefreshIndicator(onRefresh: onRefresh!, child: listView);
   }
 }

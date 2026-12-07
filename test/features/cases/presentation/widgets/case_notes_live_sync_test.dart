@@ -38,7 +38,7 @@ void main() {
       routes: [
         GoRoute(
           path: '/cases',
-          builder: (_, __) => const Scaffold(body: Text('cases-list')),
+          builder: (_, _) => const Scaffold(body: Text('cases-list')),
           routes: [
             GoRoute(
               path: ':id',
@@ -51,7 +51,7 @@ void main() {
         ),
         GoRoute(
           path: '/clients',
-          builder: (_, __) => const Scaffold(body: Text('clients')),
+          builder: (_, _) => const Scaffold(body: Text('clients')),
         ),
       ],
     );

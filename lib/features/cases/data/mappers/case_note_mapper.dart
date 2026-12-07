@@ -57,12 +57,15 @@ extension CaseNoteModelMapper on CaseNoteModel {
 extension CaseNoteFileModelMapper on CaseNoteFileModel {
   CaseNoteFile toEntity({required String hostBaseUrl}) {
     final trimmedUrl = url.trim();
+    final previewRaw = previewLink?.trim();
     return CaseNoteFile(
       id: id,
       name: name,
-      url: trimmedUrl.isEmpty
-          ? ''
-          : resolveDocumentUrl(trimmedUrl, hostBaseUrl),
+      // Storage object key from the API — not an app route; never prefix with `/api/`.
+      url: trimmedUrl,
+      previewLink: previewRaw != null && previewRaw.isNotEmpty
+          ? resolveDocumentUrl(previewRaw, hostBaseUrl)
+          : null,
       note: note,
     );
   }

@@ -9,6 +9,7 @@ extension CaseFileModelMapper on CaseFileModel {
         ? createdAt!
         : (date ?? '');
 
+    final previewRaw = previewLink?.trim();
     return CaseFile(
       id: id,
       name: displayName,
@@ -16,9 +17,10 @@ extension CaseFileModelMapper on CaseFileModel {
       size: size?.trim().isNotEmpty == true ? size!.trim() : '',
       uploadedAt: uploadedAt,
       uploadedBy: createdBy ?? '',
-      url: url == null || url!.trim().isEmpty
-          ? null
-          : resolveDocumentUrl(url!, hostBaseUrl),
+      url: url?.trim().isNotEmpty == true ? url!.trim() : null,
+      previewLink: previewRaw != null && previewRaw.isNotEmpty
+          ? resolveDocumentUrl(previewRaw, hostBaseUrl)
+          : null,
     );
   }
 }

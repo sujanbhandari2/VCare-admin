@@ -116,10 +116,12 @@ All four flavors can be installed side-by-side on one device because each flavor
 
 ### Xcode
 
-1. Open `ios/Runner.xcworkspace` (not `Runner.xcodeproj`).
-2. Select the scheme: `dev`, `qa`, `uat`, or `prod`.
-3. Run or Archive. Each scheme pre-runs `./scripts/configure_flavor.sh` for the matching flavor.
-4. Profile builds use the flavor-specific `Profile-{flavor}` configuration.
+1. From the repo root, run once: `flutter pub get` and `cd ios && pod install`.
+2. Open **`ios/Runner.xcworkspace`** (white Xcode icon). Do **not** open `Runner.xcodeproj` — CocoaPods will not load and schemes can look missing.
+3. In the toolbar, open the **scheme** menu (next to the Run/Stop buttons) and pick **`Runner`** (dev) or **`dev`**, **`qa`**, **`uat`**, **`prod`**.
+4. If the scheme list is empty or says “No Scheme”: **Product → Scheme → Manage Schemes…**, ensure **Shared** is checked for `Runner` / flavor schemes, then pick **Runner** or **dev** from the scheme menu again. Quit and reopen the workspace if Xcode still shows no schemes after `pod install`.
+5. Run or Archive. Each flavor scheme pre-runs `./scripts/configure_flavor.sh` for that flavor.
+6. Profile builds use the flavor-specific `Profile-{flavor}` configuration.
 
 ### Flavor reference
 

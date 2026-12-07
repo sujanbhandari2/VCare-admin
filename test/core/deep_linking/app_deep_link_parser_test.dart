@@ -44,6 +44,17 @@ void main() {
       expect((intent as TaggedNoteDeepLink).token, 'abc.def.ghi');
     });
 
+    test('parses tagged notes audience variant with token', () {
+      final intent = AppDeepLinkParser.parse(
+        Uri.parse(
+          'https://qa-admin.vitafyhealth.com/tagged-notes/admin?token=abc.def.ghi',
+        ),
+      );
+
+      expect(intent, isA<TaggedNoteDeepLink>());
+      expect((intent as TaggedNoteDeepLink).token, 'abc.def.ghi');
+    });
+
     test('rejects tagged notes without token', () {
       expect(
         AppDeepLinkParser.parse(

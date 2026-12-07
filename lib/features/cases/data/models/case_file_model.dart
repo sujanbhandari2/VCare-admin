@@ -15,11 +15,13 @@ class CaseFileModel {
     this.createdAt,
     this.mimeType,
     this.size,
+    this.previewLink,
   });
 
   final String id;
   final String name;
   final String? url;
+  final String? previewLink;
   final String? note;
   final String? date;
   final String? category;
@@ -48,6 +50,12 @@ class CaseFileModel {
       createdAt: _optionalString(json['createdAt']),
       mimeType: _optionalString(json['mimeType'] ?? json['contentType']),
       size: _optionalString(json['size']),
+      previewLink: _optionalString(
+        json['previewLink'] ??
+            json['preview_link'] ??
+            json['imagePreviewLink'] ??
+            json['image_preview_link'],
+      ),
     );
   }
 

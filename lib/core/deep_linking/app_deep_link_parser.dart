@@ -20,7 +20,9 @@ abstract final class AppDeepLinkParser {
       return CaseAssigneeDeepLink(caseId: caseId);
     }
 
-    if (segments.length == 1 && segments[0] == 'tagged-notes') {
+    // `/tagged-notes?token=` and audience variants like `/tagged-notes/admin?token=`.
+    if ((segments.length == 1 || segments.length == 2) &&
+        segments[0] == 'tagged-notes') {
       final token = uri.queryParameters['token']?.trim() ?? '';
       if (token.isEmpty) return null;
       return TaggedNoteDeepLink(token: token);

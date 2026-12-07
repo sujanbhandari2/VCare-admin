@@ -21,11 +21,11 @@ import 'package:vcare_admin/features/cases/presentation/widgets/case_notes_tab.d
 import 'package:vcare_admin/features/cases/presentation/widgets/case_tasks_tab.dart';
 import 'package:vcare_admin/features/cases/utils/case_utils.dart';
 import 'package:vcare_admin/shared/widgets/vcare_error_state_panel.dart';
-import 'package:vcare_admin/shared/widgets/vcare_refresh_scroll_view.dart';
 import 'package:vcare_admin/shared/widgets/vcare_sticky_tab_header.dart';
 import 'package:vcare_admin/shared/widgets/vcare_toast.dart';
+import 'package:vcare_admin/shared/widgets/vcare_page_header.dart';
 
-/// Case detail — NestedScrollView + Notes / Files / Tasks tabs.
+/// Case detail — fixed summary header + Notes / Files / Tasks tabs.
 class CaseDetailScreen extends ConsumerStatefulWidget {
   const CaseDetailScreen({
     super.key,
@@ -183,7 +183,6 @@ class _CaseDetailScreenState extends ConsumerState<CaseDetailScreen>
               ),
             ),
             SliverFillRemaining(
-              hasScrollBody: false,
               child: VcareErrorStatePanel(
                 title: 'Case not found',
                 message: detailState.error,
@@ -199,21 +198,22 @@ class _CaseDetailScreenState extends ConsumerState<CaseDetailScreen>
     final titleLabel = resolveCaseTypeLabel(detail.caseType);
     final title = titleLabel.isEmpty ? 'Case' : titleLabel;
 
+    final titleContentHeight = VcarePageHeaderLayout.contentHeight(
+      hasSubtitle: false,
+      textScaleFactor: textScaleFactor,
+    );
+
     return Scaffold(
-      body: RefreshIndicator(
-        onRefresh: _onRefresh,
-        notificationPredicate: (notification) =>
-            notification.metrics.axis == Axis.vertical,
-        child: NestedScrollView(
-          physics: VcareRefreshScrollView.physics,
-          headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: VcarePinnedPageTitleDelegate(
-                safeTop: safeTop,
-                textScaleFactor: textScaleFactor,
-                hasSubtitle: false,
-                title: vcareTabPageTitle(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: titleContentHeight,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: vcareTabPageTitle(
                   title: title,
                   showBack: true,
                   onBack: () => context.go(AppRouter.cases),
@@ -221,33 +221,40 @@ class _CaseDetailScreenState extends ConsumerState<CaseDetailScreen>
                 ),
               ),
             ),
-            SliverToBoxAdapter(
-              child: CaseDetailHeader(caseId: caseId, caseData: detail),
+            CaseDetailHeader(caseId: caseId, caseData: detail),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: CaseDetailTabBar(
+                controller: _tabController,
+                notesCount: notesState.notes.length,
+                filesCount: filesState.files.length,
+                tasksCount: tasksState.tasks.length,
+              ),
             ),
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: CaseDetailTabBarHeader(
-                tabBar: CaseDetailTabBar(
-                  controller: _tabController,
-                  notesCount: notesState.notes.length,
-                  filesCount: filesState.files.length,
-                  tasksCount: tasksState.tasks.length,
-                ),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  CaseNotesTab(
+                    caseId: caseId,
+                    clonedFromCaseId: detail.clonedFromCaseId,
+                    highlightNoteId: widget.highlightNoteId,
+                    onRefresh: _onRefresh,
+                  ),
+                  CaseFilesTab(
+                    caseId: caseId,
+                    clientId: detail.clientId,
+                    onRefresh: _onRefresh,
+                  ),
+                  CaseTasksTab(
+                    caseId: caseId,
+                    clientId: detail.clientId,
+                    onRefresh: _onRefresh,
+                  ),
+                ],
               ),
             ),
           ],
-          body: TabBarView(
-            controller: _tabController,
-            children: [
-              CaseNotesTab(
-                caseId: caseId,
-                clonedFromCaseId: detail.clonedFromCaseId,
-                highlightNoteId: widget.highlightNoteId,
-              ),
-              CaseFilesTab(caseId: caseId, clientId: detail.clientId),
-              CaseTasksTab(caseId: caseId, clientId: detail.clientId),
-            ],
-          ),
         ),
       ),
     );

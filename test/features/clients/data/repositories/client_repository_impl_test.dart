@@ -202,7 +202,7 @@ void main() {
       repository = ClientRepositoryImpl(apiClient);
     });
 
-    Response<dynamic> _ok({
+    Response<dynamic> okResponse({
       required String path,
       required dynamic data,
       Map<String, dynamic>? pagination,
@@ -212,13 +212,13 @@ void main() {
         statusCode: 200,
         data: data,
         extra: {
-          if (pagination != null) 'pagination': pagination,
+          ...? (pagination != null ? {'pagination': pagination} : null),
         },
       );
     }
 
     test('fetchClientDetail uses clients/:id for individuals', () async {
-      apiClient.getResponse = _ok(
+      apiClient.getResponse = okResponse(
         path: ApiEndpoints.clientById('ind-1'),
         data: {
           'id': 'ind-1',
@@ -248,7 +248,7 @@ void main() {
     });
 
     test('fetchClientDetail uses clients/:id for groups', () async {
-      apiClient.getResponse = _ok(
+      apiClient.getResponse = okResponse(
         path: ApiEndpoints.clientById('group-1'),
         data: {
           'id': 'group-1',
@@ -274,7 +274,7 @@ void main() {
     });
 
     test('fetchClientMemberships uses associate-membership path', () async {
-      apiClient.getResponse = _ok(
+      apiClient.getResponse = okResponse(
         path: ApiEndpoints.enrollmentsAssociateMembership('c1'),
         data: {
           'clientId': 'c1',
@@ -292,7 +292,7 @@ void main() {
     });
 
     test('fetchDependents uses relationships with DEPENDENT type', () async {
-      apiClient.getResponse = _ok(
+      apiClient.getResponse = okResponse(
         path: ApiEndpoints.clientRelationships('c1'),
         data: [
           {
@@ -330,7 +330,7 @@ void main() {
     });
 
     test('fetchTransactions uses transactions with payerId', () async {
-      apiClient.getResponse = _ok(
+      apiClient.getResponse = okResponse(
         path: ApiEndpoints.transactions,
         data: [],
         pagination: {
@@ -350,7 +350,7 @@ void main() {
     });
 
     test('fetchCases uses referral-cases with clientId', () async {
-      apiClient.getResponse = _ok(
+      apiClient.getResponse = okResponse(
         path: ApiEndpoints.referralCases,
         data: [
           {
@@ -394,7 +394,7 @@ void main() {
     });
 
     test('fetchDocuments uses clients/:id/files', () async {
-      apiClient.getResponse = _ok(
+      apiClient.getResponse = okResponse(
         path: ApiEndpoints.clientFiles('c1'),
         data: [],
         pagination: {

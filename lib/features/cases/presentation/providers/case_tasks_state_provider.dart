@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vcare_admin/features/cases/domain/entities/case_task.dart';
 import 'package:vcare_admin/features/cases/presentation/providers/case_repository_provider.dart';
 import 'package:vcare_admin/features/cases/presentation/state/case_tasks_state.dart';
+import 'package:vcare_admin/features/my_tasks/presentation/providers/my_tasks_list_state_provider.dart';
 import 'package:vcare_admin/shared/utils/network_error_message.dart';
 
 part 'case_tasks_state_provider.g.dart';
@@ -47,96 +48,48 @@ class CaseTasksState extends _$CaseTasksState {
     );
   }
 
-  Future<void> createTask({
-    required String clientId,
-    required String title,
-    String? description,
-    required CaseTaskStatus status,
-    required String priority,
-    String? assignedTo,
-    String? dueDate,
-    void Function(CaseTask? created, String? error)? onCompleted,
+  /// Marks a task done from the list checkbox (web `handleMarkComplete`).
+  ///
+  /// Re-fetches the case tasks and refreshes the My Tasks queue, preview and
+  /// dashboard so every surface agrees.
+  Future<void> completeTask({
+    required String taskId,
+    void Function(bool success, String? error)? onCompleted,
   }) async {
-    final trimmed = title.trim();
-    if (trimmed.isEmpty || state.mutating) return;
+    if (state.mutating) return;
+
+    final task = state.tasks.where((item) => item.id == taskId).firstOrNull;
+    if (task == null || task.status == CaseTaskStatus.done) return;
 
     if (ref.mounted) {
       state = state.mutationLoading();
     }
 
-    final response = await ref.read(caseTaskRepositoryProvider).createTask(
-      caseId: caseId,
-      clientId: clientId,
-      title: trimmed,
-      description: description?.trim(),
-      status: status,
-      priority: priority,
-      assignedTo: assignedTo,
-      dueDate: dueDate,
-    );
+    final response = await ref
+        .read(caseTaskRepositoryProvider)
+        .completeTask(taskId);
 
     await response.when(
       failure: (error) async {
         if (ref.mounted) {
           state = state.mutationFailure(error.userMessage);
         }
-        onCompleted?.call(null, error.userMessage);
+        onCompleted?.call(false, error.userMessage);
       },
-      success: (created) async {
+      success: (_) async {
         await fetchTasks(forceRefresh: true);
+        await syncTaskQueues();
         if (ref.mounted) {
           state = state.mutationIdle();
         }
-        onCompleted?.call(created, null);
+        onCompleted?.call(true, null);
       },
     );
   }
 
-  Future<void> updateTask({
-    required String taskId,
-    String? title,
-    String? description,
-    CaseTaskStatus? status,
-    String? priority,
-    String? assignedTo,
-    bool clearAssignedTo = false,
-    String? dueDate,
-    String? clientId,
-    void Function(CaseTask? updated, String? error)? onCompleted,
-  }) async {
-    if (state.mutating) return;
-
-    if (ref.mounted) {
-      state = state.mutationLoading();
-    }
-
-    final response = await ref.read(caseTaskRepositoryProvider).updateTask(
-      taskId,
-      title: title,
-      description: description,
-      status: status,
-      priority: priority,
-      assignedTo: assignedTo,
-      clearAssignedTo: clearAssignedTo,
-      dueDate: dueDate,
-      clientId: clientId,
-      caseId: caseId,
-    );
-
-    await response.when(
-      failure: (error) async {
-        if (ref.mounted) {
-          state = state.mutationFailure(error.userMessage);
-        }
-        onCompleted?.call(null, error.userMessage);
-      },
-      success: (updated) async {
-        await fetchTasks(forceRefresh: true);
-        if (ref.mounted) {
-          state = state.mutationIdle();
-        }
-        onCompleted?.call(updated, null);
-      },
-    );
+  /// Refreshes My Tasks lists and the dashboard after a task changed.
+  Future<void> syncTaskQueues() async {
+    if (!ref.mounted) return;
+    await ref.read(myTasksListStateProvider.notifier).syncAfterMutation();
   }
 }

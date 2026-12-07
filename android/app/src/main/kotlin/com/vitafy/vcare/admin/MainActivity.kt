@@ -10,5 +10,9 @@ class MainActivity : FlutterFragmentActivity() {
             this,
             flutterEngine.dartExecutor.binaryMessenger,
         )
+        PublicDownloadsChannel.register(
+            this,
+            flutterEngine.dartExecutor.binaryMessenger,
+        )
     }
 }

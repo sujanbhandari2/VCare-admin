@@ -9,6 +9,7 @@ import 'package:vcare_admin/features/task_detail/data/mappers/task_detail_mapper
 import 'package:vcare_admin/features/task_detail/data/models/task_detail_model.dart';
 import 'package:vcare_admin/features/task_detail/domain/entities/task_detail.dart';
 import 'package:vcare_admin/features/task_detail/domain/repositories/task_detail_repository.dart';
+import 'package:vcare_admin/shared/utils/task_due_date_details.dart';
 
 class TaskDetailRepositoryImpl implements TaskDetailRepository {
   const TaskDetailRepositoryImpl(this.apiClient);
@@ -50,6 +51,15 @@ class TaskDetailRepositoryImpl implements TaskDetailRepository {
     return safeNetworkCall(() async {
       final trimmedDescription = description?.trim();
 
+      // The API requires the timestamp + IANA zone with every due date, and
+      // expects them cleared together with it (web `getTaskDueDateDetails`).
+      final dueInstant = dueDateIso == null
+          ? null
+          : DateTime.tryParse(dueDateIso);
+      final dueDetails = dueInstant == null
+          ? null
+          : await TaskDueDateDetails.fromLocal(dueInstant);
+
       final response = await apiClient.patch(
         ApiEndpoints.task(taskId),
         JsonRequestBody({
@@ -61,6 +71,8 @@ class TaskDetailRepositoryImpl implements TaskDetailRepository {
           'priority': priority.apiValue,
           'assignedTo': assignedTo,
           'dueDate': dueDateIso,
+          'dueDateTimestamp': dueDetails?.dueDateTimestamp,
+          'dueDateTimeZone': dueDetails?.dueDateTimeZone,
           // The linked record is read-only here, so its keys are only sent back
           // when the task already had them — never nulled out.
           'category': ?category,

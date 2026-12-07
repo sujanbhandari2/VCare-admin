@@ -40,12 +40,14 @@ class CaseNoteFileModel {
     required this.id,
     required this.name,
     required this.url,
+    this.previewLink,
     this.note,
   });
 
   final String id;
   final String name;
   final String url;
+  final String? previewLink;
   final String? note;
 
   factory CaseNoteFileModel.fromJson(Map<String, dynamic> json) {
@@ -53,6 +55,13 @@ class CaseNoteFileModel {
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       url: json['url']?.toString() ?? '',
+      previewLink: _optionalString(
+        json['previewLink'] ??
+            json['preview_link'] ??
+            json['imagePreviewLink'] ??
+            json['image_preview_link'] ??
+            json['imagePreviewUrl'],
+      ),
       note: _optionalString(json['note']),
     );
   }
