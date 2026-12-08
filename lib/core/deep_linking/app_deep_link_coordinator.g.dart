@@ -92,7 +92,7 @@ final class AppDeepLinkCoordinatorProvider
 }
 
 String _$appDeepLinkCoordinatorHash() =>
-    r'aa33946ef153cf487967e27125c528423f8a9bf1';
+    r'4cb7534b8c6d8f72974016d351e6ca9f166dfdd5';
 
 abstract class _$AppDeepLinkCoordinator
     extends $Notifier<AppDeepLinkCoordinatorState> {

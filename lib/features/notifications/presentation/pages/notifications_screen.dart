@@ -25,8 +25,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // TODO: Re-enable when notifications API is available.
-      // ref.read(notificationInboxStateProvider.notifier).fetchInbox();
+      ref.read(notificationInboxStateProvider.notifier).fetchInbox();
     });
   }
 
@@ -37,8 +36,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return Scaffold(
       body: RefreshIndicator(
         onRefresh: () async {
-          // TODO: Re-enable when notifications API is available.
-          // await ref.read(notificationInboxStateProvider.notifier).refresh();
+          await ref.read(notificationInboxStateProvider.notifier).refresh();
         },
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -63,8 +61,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   message: inboxState.error,
                   actionLabel: context.appLocalization.retry,
                   onAction: () {
-                    // TODO: Re-enable when notifications API is available.
-                    // ref.read(notificationInboxStateProvider.notifier).fetchInbox();
+                    ref.read(notificationInboxStateProvider.notifier).fetchInbox();
                   },
                 ),
               )

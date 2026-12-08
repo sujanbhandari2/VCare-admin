@@ -35,12 +35,11 @@ const profileNavItems = <ProfileNavItem>[
     label: 'My Documents',
     icon: LucideIcons.folderOpen,
   ),
-  // Temporarily hidden — restore when these profile destinations are enabled.
-  // ProfileNavItem(
-  //   routeName: AppRouter.notificationsName,
-  //   label: 'Notifications',
-  //   icon: LucideIcons.bell,
-  // ),
+  ProfileNavItem(
+    routeName: AppRouter.notificationsName,
+    label: 'Notifications',
+    icon: LucideIcons.bell,
+  ),
   ProfileNavItem(
     routeName: AppRouter.savedProvidersName,
     label: 'Saved providers',

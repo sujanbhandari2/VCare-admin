@@ -28,7 +28,35 @@ abstract final class AppDeepLinkParser {
       return TaggedNoteDeepLink(token: token);
     }
 
+    if (segments.length == 1 && segments[0] == 'account-setup') {
+      final query = uri.queryParameters;
+      final token = query['token']?.trim() ?? '';
+      if (token.isEmpty) return null;
+
+      final email = _nonEmpty(query['email']);
+      final fullName =
+          _nonEmpty(query['fullName']) ??
+          _nonEmpty(query['name']) ??
+          _nonEmpty(
+            [query['firstName'], query['lastName']]
+                .map((part) => part?.trim() ?? '')
+                .where((part) => part.isNotEmpty)
+                .join(' '),
+          );
+      return AccountSetupDeepLink(
+        token: token,
+        email: email,
+        fullName: fullName,
+        tenantName: _nonEmpty(query['tenantName']),
+      );
+    }
+
     return null;
+  }
+
+  static String? _nonEmpty(String? value) {
+    final trimmed = value?.trim() ?? '';
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   /// Loose UUID check used by tests and optional validation.

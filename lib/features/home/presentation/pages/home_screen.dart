@@ -53,6 +53,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         await Future.wait([
           ref.read(authMeStateProvider.notifier).fetchMe(),
           ref.read(adminDashboardStateProvider.notifier).load(),
+          ref.read(notificationInboxStateProvider.notifier).fetchInbox(),
           if (ref.read(featureAccessStateProvider).taskManagementEnabled ||
               ref.read(featureAccessStateProvider).fetching)
             ref.read(myTasksPreviewStateProvider.notifier).load(),
@@ -72,6 +73,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     await Future.wait([
       ref.read(authMeStateProvider.notifier).fetchMe(forceRefresh: true),
       ref.read(adminDashboardStateProvider.notifier).load(forceRefresh: true),
+      ref.read(notificationInboxStateProvider.notifier).refresh(),
       if (ref.read(featureAccessStateProvider).taskManagementEnabled)
         ref.read(myTasksPreviewStateProvider.notifier).refresh(),
     ]);

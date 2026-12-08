@@ -25,7 +25,7 @@
 ## Payload Notes
 
 - Android foreground/background local notifications include `message.data` as JSON payload for future deep-linking.
-- Push tap routing is intentionally deferred; logs only when non-empty data is received.
+- Push tap routing uses `NotificationRouter` for supported payloads (e.g. referral card documents).
 
 ## iOS Checklist (manual)
 
