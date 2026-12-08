@@ -127,8 +127,7 @@ Future<void> clearUserSessionStorage({
   required String apiBaseUrl,
   SecureKvStore? secureStore,
 }) async {
-  // TODO: Re-enable when FCM device API is available.
-  // await deregisterFcmDeviceBestEffort(storage: storage, apiBaseUrl: apiBaseUrl);
+  await deregisterFcmDeviceBestEffort(storage: storage, apiBaseUrl: apiBaseUrl);
 
   await AuthSecureTokenStore(
     storage: storage,

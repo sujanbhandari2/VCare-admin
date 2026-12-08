@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
-// Notification styling temporarily unused while the bell is hidden.
-// import 'package:vcare_admin/core/styles/vcare_colors.dart';
+import 'package:vcare_admin/core/styles/vcare_colors.dart';
 import 'package:vcare_admin/core/styles/vcare_theme.dart';
 import 'package:vcare_admin/features/home/data/home_models.dart';
 import 'package:vcare_admin/features/profile/presentation/widgets/user_profile_avatar.dart';
@@ -105,12 +104,11 @@ class HomePageHeader extends ConsumerWidget {
               ],
             ),
           ),
-          // Notifications temporarily hidden.
-          // _IconButton(
-          //   icon: LucideIcons.bell,
-          //   onTap: onNotificationsTap,
-          //   badge: unreadCount > 0,
-          // ),
+          _IconButton(
+            icon: LucideIcons.bell,
+            onTap: onNotificationsTap,
+            badge: unreadCount > 0,
+          ),
           if (onSettingsTap != null)
             _IconButton(icon: LucideIcons.settings, onTap: onSettingsTap),
         ],
@@ -120,12 +118,15 @@ class HomePageHeader extends ConsumerWidget {
 }
 
 class _IconButton extends StatelessWidget {
-  const _IconButton({required this.icon, this.onTap});
+  const _IconButton({
+    required this.icon,
+    this.onTap,
+    this.badge = false,
+  });
 
   final IconData icon;
   final VoidCallback? onTap;
-  // Notification badge temporarily hidden.
-  // final bool badge;
+  final bool badge;
 
   @override
   Widget build(BuildContext context) {
@@ -141,24 +142,23 @@ class _IconButton extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               Icon(icon, size: 24),
-              // Notification badge temporarily hidden.
-              // if (badge)
-              //   Positioned(
-              //     top: 8,
-              //     right: 8,
-              //     child: Container(
-              //       width: 10,
-              //       height: 10,
-              //       decoration: BoxDecoration(
-              //         color: VCareColors.destructive,
-              //         shape: BoxShape.circle,
-              //         border: Border.all(
-              //           color: VCareColors.background,
-              //           width: 2,
-              //         ),
-              //       ),
-              //     ),
-              //   ),
+              if (badge)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: VCareColors.destructive,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: VCareColors.background,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

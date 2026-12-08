@@ -44,6 +44,12 @@ class _VcareSplashScreenState extends ConsumerState<VcareSplashScreen> {
     await ref.read(appDeepLinkCoordinatorProvider.notifier).startListening();
     if (!mounted) return;
 
+    // Invitation links open without a session, so they win over home/login.
+    final handledAccountSetup = await ref
+        .read(appDeepLinkCoordinatorProvider.notifier)
+        .consumePendingAccountSetup();
+    if (handledAccountSetup || !mounted) return;
+
     final isLoggedIn = ref.read(userLoggedInStateProvider);
     context.goNamed(
       isLoggedIn ? AppRouter.home.toPathName : AppRouter.login.toPathName,

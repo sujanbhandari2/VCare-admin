@@ -19,6 +19,7 @@ Supported link paths in the app:
 
 - `https://<host>/cases/<caseId>`
 - `https://<host>/tagged-notes?token=...`
+- `https://<host>/account-setup?token=...&email=...&fullName=...` (admin invitation activation; opens without a session)
 
 ---
 
@@ -178,7 +179,7 @@ Replace `REPLACE_WITH_UPLOAD_SHA256` and optionally add debug SHA-256 in the arr
 Serve at: `https://<host>/.well-known/apple-app-site-association`  
 No file extension. Prefer HTTPS without redirects that strip the path.
 
-Paths must cover case detail and tagged notes (aligned with Android intent filters).
+Paths must cover case detail, tagged notes and account setup (aligned with Android intent filters).
 
 ### 6.1 DEV hosts
 
@@ -189,7 +190,7 @@ Paths must cover case detail and tagged notes (aligned with Android intent filte
     "details": [
       {
         "appIDs": ["Y6N9FTVPB4.com.vitafy.vcare.admin.dev"],
-        "paths": ["/cases/*", "/tagged-notes", "/tagged-notes/*"]
+        "paths": ["/cases/*", "/tagged-notes", "/tagged-notes/*", "/account-setup"]
       }
     ]
   }
@@ -205,7 +206,7 @@ Paths must cover case detail and tagged notes (aligned with Android intent filte
     "details": [
       {
         "appIDs": ["Y6N9FTVPB4.com.vitafy.vcare.admin.qa"],
-        "paths": ["/cases/*", "/tagged-notes", "/tagged-notes/*"]
+        "paths": ["/cases/*", "/tagged-notes", "/tagged-notes/*", "/account-setup"]
       }
     ]
   }
@@ -221,7 +222,7 @@ Paths must cover case detail and tagged notes (aligned with Android intent filte
     "details": [
       {
         "appIDs": ["Y6N9FTVPB4.com.vitafy.vcare.admin.uat"],
-        "paths": ["/cases/*", "/tagged-notes", "/tagged-notes/*"]
+        "paths": ["/cases/*", "/tagged-notes", "/tagged-notes/*", "/account-setup"]
       }
     ]
   }
@@ -237,7 +238,7 @@ Paths must cover case detail and tagged notes (aligned with Android intent filte
     "details": [
       {
         "appIDs": ["Y6N9FTVPB4.com.vitafy.vcare.admin"],
-        "paths": ["/cases/*", "/tagged-notes", "/tagged-notes/*"]
+        "paths": ["/cases/*", "/tagged-notes", "/tagged-notes/*", "/account-setup"]
       }
     ]
   }
@@ -270,6 +271,12 @@ Associated domains already declared in the app: `ios/Runner/Runner.entitlements`
 | qa | `https://qa-admin.vcareadvocacy.com/cases/00000000-0000-0000-0000-000000000001` |
 | uat | `https://uat-admin.vitafyhealth.com/tagged-notes?token=sample.token.here` |
 | prod | `https://admin.vitafyhealth.com/cases/00000000-0000-0000-0000-000000000001` |
+
+Account setup (invitation activation) example:
+
+| Flavor | Account setup link example |
+|--------|----------------------------|
+| qa | `https://qa-admin.vitafyhealth.com/account-setup?token=sample.token&email=user%40example.com&fullName=Sample+User` |
 
 ---
 

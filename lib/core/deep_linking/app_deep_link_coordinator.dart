@@ -112,6 +112,12 @@ class AppDeepLinkCoordinator extends _$AppDeepLinkCoordinator {
   }
 
   Future<void> handleIntent(AppDeepLinkIntent intent) async {
+    // Invitation activation works without a session, so skip the login gate.
+    if (intent is AccountSetupDeepLink) {
+      await _execute(intent);
+      return;
+    }
+
     final loggedIn = ref.read(userLoggedInStateProvider);
     if (!loggedIn) {
       state = state.copyWith(pending: intent);
@@ -132,6 +138,18 @@ class AppDeepLinkCoordinator extends _$AppDeepLinkCoordinator {
     if (!ref.read(userLoggedInStateProvider)) return;
     state = state.copyWith(clearPending: true);
     await _execute(pending);
+  }
+
+  /// Opens a pending account-setup link (cold start) regardless of auth state.
+  ///
+  /// Returns `true` when a link was consumed, so the splash screen can skip
+  /// its default home/login navigation.
+  Future<bool> consumePendingAccountSetup() async {
+    final pending = state.pending;
+    if (pending is! AccountSetupDeepLink) return false;
+    state = state.copyWith(clearPending: true);
+    await _execute(pending);
+    return true;
   }
 
   AppDeepLinkIntent? _parseAllowed(Uri uri) {
@@ -155,12 +173,29 @@ class AppDeepLinkCoordinator extends _$AppDeepLinkCoordinator {
           await _openCaseAssignee(caseId);
         case TaggedNoteDeepLink(:final token):
           await _openTaggedNote(token);
+        case AccountSetupDeepLink():
+          _openAccountSetup(intent);
       }
     } finally {
       if (ref.mounted) {
         state = state.copyWith(isHandling: false);
       }
     }
+  }
+
+  void _openAccountSetup(AccountSetupDeepLink link) {
+    final context = AppRouter.rootNavigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+
+    context.goNamed(
+      AppRouter.accountSetupName,
+      queryParameters: {
+        'token': link.token,
+        if (link.email != null) 'email': link.email!,
+        if (link.fullName != null) 'fullName': link.fullName!,
+        if (link.tenantName != null) 'tenantName': link.tenantName!,
+      },
+    );
   }
 
   Future<void> _openCaseAssignee(String caseId) async {

@@ -149,6 +149,9 @@ class ApiEndpoints {
   static String userById(String id) => "users/$id";
   static const String usersAssociated = "users/associated";
 
+  /// Accepts an admin invitation (web `userApiPaths.acceptInvitation`).
+  static const String usersAcceptInvitation = "users/invitations/accept";
+
   /// Self-service password change (matches web `accountApiPaths.changePassword`).
   static const String authChangePassword = "auth/change-password";
 

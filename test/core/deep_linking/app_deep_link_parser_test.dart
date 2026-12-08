@@ -64,6 +64,43 @@ void main() {
       );
     });
 
+    test('parses account setup links with preview fields', () {
+      final intent = AppDeepLinkParser.parse(
+        Uri.parse(
+          'https://qa-admin.vitafyhealth.com/account-setup?token=TvqB1rTGkMGHJp5ltFVc8Qhn7KuiejdWrbacMlc4be-I3yxA2n6gtEt4JQM1SXzQ&email=sujan%2B19%40vitafyhealth.com&fullName=Sujan+Kane',
+        ),
+      );
+
+      expect(intent, isA<AccountSetupDeepLink>());
+      final link = intent as AccountSetupDeepLink;
+      expect(
+        link.token,
+        'TvqB1rTGkMGHJp5ltFVc8Qhn7KuiejdWrbacMlc4be-I3yxA2n6gtEt4JQM1SXzQ',
+      );
+      expect(link.email, 'sujan+19@vitafyhealth.com');
+      expect(link.fullName, 'Sujan Kane');
+      expect(link.tenantName, isNull);
+    });
+
+    test('account setup falls back to firstName and lastName', () {
+      final intent = AppDeepLinkParser.parse(
+        Uri.parse(
+          'https://qa-admin.vitafyhealth.com/account-setup?token=abc&firstName=Sujan&lastName=Kane',
+        ),
+      );
+
+      expect((intent as AccountSetupDeepLink).fullName, 'Sujan Kane');
+    });
+
+    test('rejects account setup without token', () {
+      expect(
+        AppDeepLinkParser.parse(
+          Uri.parse('https://qa-admin.vitafyhealth.com/account-setup'),
+        ),
+        isNull,
+      );
+    });
+
     test('rejects unknown paths', () {
       expect(
         AppDeepLinkParser.parse(

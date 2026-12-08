@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:vcare_admin/features/account_setup/presentation/pages/account_setup_screen.dart';
 import 'package:vcare_admin/features/auth/presentation/pages/forgot_password_screen.dart';
 import 'package:vcare_admin/features/auth/presentation/pages/reset_password_screen.dart';
 import 'package:vcare_admin/features/auth/presentation/pages/admin_login_screen.dart';
@@ -64,6 +65,8 @@ class AppRouter {
   static const register = "/register";
   static const forgotPassword = "/forgot_password";
   static const resetPassword = "/reset-password";
+  static const accountSetup = "/account-setup";
+  static const accountSetupName = "account-setup";
   static const home = "/home";
   static const clients = "/clients";
   static const clientDetail = "/clients/:id";
@@ -218,6 +221,7 @@ class AppRouter {
       register,
       forgotPassword,
       resetPassword,
+      accountSetup,
     ];
 
     if (state.matchedLocation == onboarding) {
@@ -284,6 +288,19 @@ class AppRouter {
         pageBuilder: (_, state) => _pageBuilder(
           state: state,
           child: ResetPasswordScreen(token: state.uri.queryParameters['token']),
+        ),
+      ),
+      GoRoute(
+        path: accountSetup,
+        name: accountSetupName,
+        pageBuilder: (_, state) => _pageBuilder(
+          state: state,
+          child: AccountSetupScreen(
+            token: state.uri.queryParameters['token'],
+            email: state.uri.queryParameters['email'],
+            fullName: state.uri.queryParameters['fullName'],
+            tenantName: state.uri.queryParameters['tenantName'],
+          ),
         ),
       ),
       GoRoute(

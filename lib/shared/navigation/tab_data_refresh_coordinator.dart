@@ -8,6 +8,7 @@ import 'package:vcare_admin/features/clients/presentation/providers/clients_list
 import 'package:vcare_admin/features/feature_access/presentation/providers/feature_access_state_provider.dart';
 import 'package:vcare_admin/features/main_wrapper/domain/enums/nav_item.dart';
 import 'package:vcare_admin/features/my_tasks/presentation/providers/my_tasks_preview_state_provider.dart';
+import 'package:vcare_admin/features/notifications/presentation/providers/notification_inbox_state_provider.dart';
 import 'package:vcare_admin/features/profile/presentation/providers/auth_me_state_provider.dart';
 
 /// Refreshes tab-scoped data whenever a bottom-nav tab is selected.
@@ -46,8 +47,7 @@ Future<void> refreshTabData(WidgetRef ref, NavItem tab) async {
         ref.read(adminDashboardStateProvider.notifier).load(forceRefresh: true),
         if (ref.read(featureAccessStateProvider).taskManagementEnabled)
           ref.read(myTasksPreviewStateProvider.notifier).refresh(),
-        // TODO: Re-enable when notifications API is available.
-        // ref.read(notificationInboxStateProvider.notifier).refresh(),
+        ref.read(notificationInboxStateProvider.notifier).refresh(),
       ]);
     case NavItem.messages:
       break;
